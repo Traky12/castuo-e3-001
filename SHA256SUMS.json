@@ -9,7 +9,7 @@
     "pr109": "02d8dba32b2e67355eec1f11b67d609f79a1dd8c"
   },
   "file_count": 121,
-  "global_sha256": "b6cc82142be7e8f17a09b8a6db942ac69158f771175536fece7ff9870c630fc3",
+  "global_sha256": "f54f035cef284aea31dc3b2a011f4b43ad5b292aa7fb5c03e01fa31dcb527d64",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -110,7 +110,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "28437aa2c26b77130bce90e5d3c3d4ab59e9ff0c5ff31a11f5ffe4c359749d29"
+      "sha256": "e1e095c20a4be751f780b837d56c74716e03747992bcf7431036e2daadb42a3c"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -382,7 +382,7 @@
     },
     {
       "path": "pyproject.toml",
-      "sha256": "8859579b91059a5c21c40da082829352722ab6f090f9e177f8cfe10bf88dd431"
+      "sha256": "65eae68fcfc746d5100c2f32af6e659043fec5fdacdf58b2bcac2bf828b133ec"
     },
     {
       "path": "requirements.txt",
