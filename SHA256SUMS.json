@@ -9,7 +9,7 @@
     "pr109": "02d8dba32b2e67355eec1f11b67d609f79a1dd8c"
   },
   "file_count": 121,
-  "global_sha256": "dcd94770423b7effbe1aa260428535cbf53f2d216f752a891147d7edf5b17e8a",
+  "global_sha256": "b6cc82142be7e8f17a09b8a6db942ac69158f771175536fece7ff9870c630fc3",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -150,7 +150,7 @@
     },
     {
       "path": "STATUS.md",
-      "sha256": "305482cfb03dee3fdbe01f2420c217e450fb97f16561b9bd48845211af732437"
+      "sha256": "ddb396f4d3ba5e1e240d051815454c5d7876b594a5cddd4e6177505c3c9fb0a2"
     },
     {
       "path": "SUPPORT.md",
