@@ -267,6 +267,7 @@ class E3BundleTests(unittest.TestCase):
             base64.b64decode(canonical_signature, validate=True),
         )
 
+        # These are the same 64 signature bytes. Only the Base64 spelling differs.
         record["signature_b64"] = alias_signature
         signatures_path.write_text(json.dumps(signatures), encoding="utf-8")
         code, report = self.verify(
