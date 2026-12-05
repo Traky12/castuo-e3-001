@@ -333,6 +333,8 @@ def verify(bundle: Path, min_signatures: int, trusted: dict[str, str] | None, al
         if signer in valid_signers:
             findings.append(f"duplicate signer: {signer}")
             continue
+        # The threshold counts keys, not names: one key signing under several
+        # signer_ids is still one signer.
         # The threshold counts decoded public-key identities, not signer names or Base64 text.
         public_key = decode_public_key(record.get("public_key_b64"))
         if public_key is None:  # Defensive: verify_signature already validated this field.
