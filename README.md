@@ -21,7 +21,7 @@ Test reports, datasets, audit exports and lab results are often shared as plain 
 
 **Important: the README inside the `v0.1.3` tag is a historical snapshot.** It was committed before publication and still contains the earlier pre-release notice. We are not rewriting the release tag; use this `main` README and the linked run records for current release state. The release remains an alpha: PyPI publication is blocked, public security-advisory fixed-version metadata has not been confirmed here, and the public Pages URL has not been verified as serving this release. No production or independent-validation claim is made.
 
-**PyPI publication is blocked.** In [run 38088766020](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766020), build, tests and clean-venv smoke test passed, but PyPI returned `invalid-publisher` even after the maintainer reported registering a pending publisher. The repository was created after GitHub's 15 July 2026 rollout and its OIDC `sub` contains immutable owner/repository IDs. This is now the leading explanation: PyPI still has an open [Warehouse issue about generic/custom OIDC subjects](https://github.com/pypi/warehouse/issues/19347). It is not an official root-cause confirmation. Compare the persisted publisher row, stop repeat attempts if it matches, and escalate with the non-secret claims. If a first upload is urgent, the runbook documents a tightly controlled manual Twine contingency; the trusted publisher remains unresolved.
+**PyPI publication remains blocked; root cause is unconfirmed.** In [run 38088766020](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766020), the build and clean-wheel smoke test passed, but PyPI rejected Trusted Publishing with `invalid-publisher`. Do **not** treat the immutable GitHub `sub` format as the leading cause: Warehouse merged [PR #19422 on 29 January 2026](https://github.com/pypi/warehouse/pull/19422) to stop checking `sub` for GitHub publishers because the structured claims are checked separately. The open [Warehouse issue #19347](https://github.com/pypi/warehouse/issues/19347) concerns generic OIDC support; it does not prove a defect in this GitHub flow. Next, verify that the Pending Publisher actually exists in the expected PyPI account and compare its saved project/owner/repository/workflow/environment fields against the run's non-secret claims, including whitespace and account/project scope. A similar [Warehouse report #20504](https://github.com/pypi/warehouse/issues/20504) received a maintainer response that no pending-publisher row existed for that reporter's project, despite the reporter saying it had been recreated; this is an example of why persistence must be confirmed, not evidence about e3bundle's own record. Stop blind retries, escalate if the stored record and claims appear to match, and keep the release blocked. The manual Twine contingency is a separate owner-approved risk decision, not a fix for OIDC.
 
 For controlled source-level evaluation only, the immutable source commit for the GitHub alpha is `3f622a2cfd5cf1826d22d9266b542710d8b0faf1`. The published tag is an alpha prerelease, not a production recommendation. The command below is intentionally not presented as a general installation recommendation while the public advisory, PyPI and Pages gates remain open.
 
@@ -72,6 +72,8 @@ $ echo $?
 
 Both commands run in CI on every change, so this output is checked, not illustrative.
 
+Read the full [dataset-tampering walkthrough in English](docs/tutorial-dataset-tampering.md) or [en español](docs/tutorial-dataset-tampering.es.md) to reproduce signing, trusted-key verification, and the edit/add/delete negative cases from a clean workspace.
+
 For a human-readable summary, add `--format text`:
 
 ```console
@@ -118,7 +120,7 @@ e3bundle verify   my-bundle --min-signatures 1 --trusted-keys trusted.json
 
 Only plain `VERIFIED` says who signed. In CI, add `--strict` so a missing key file or minimum is an error instead of a weaker pass.
 
-What `verify` detects: modified, missing and undeclared files; path traversal and symlinks; signatures that are forged, made over an older manifest, duplicated, or (with `--trusted-keys`) made with a key you did not pin.
+What `verify` detects: modified, missing and undeclared files; path traversal and symlinks; forged, stale or duplicate signatures; and non-canonical Base64 encodings of cryptographic fields. Signature thresholds count distinct decoded public keys, not signer IDs or their textual encodings. With `--trusted-keys`, signatures from keys you did not pin are rejected.
 
 ## Use it in GitHub Actions
 
@@ -140,6 +142,8 @@ A `VERIFIED` result means the declared files are unchanged and enough valid sign
 - it is not a certification, regulatory compliance assessment or production authorization.
 
 The bundle format `e3.bundle.v1` is **experimental** and may change before `1.0`.
+
+Legal claim boundary and pre-pilot controls: [docs/LEGAL-CLAIM-BOUNDARY.es.md](docs/LEGAL-CLAIM-BOUNDARY.es.md).
 
 ## Security
 
