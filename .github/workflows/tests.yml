@@ -280,30 +280,46 @@ jobs:
       - name: Assert outcomes
         env:
           VALID_STATUS: ${{ steps.valid.outputs.status }}
+          VALID_REPORT_PATH: ${{ steps.valid.outputs.report-path }}
           TAMPERED_STATUS: ${{ steps.tampered.outputs.status }}
+          TAMPERED_REPORT_PATH: ${{ steps.tampered.outputs.report-path }}
           DEFAULT_OUTCOME: ${{ steps.tampered_default.outcome }}
+          TAMPERED_DEFAULT_REPORT_PATH: ${{ steps.tampered_default.outputs.report-path }}
           UNSIGNED_STATUS: ${{ steps.unsigned_status.outputs.status }}
+          UNSIGNED_REPORT_PATH: ${{ steps.unsigned_status.outputs.report-path }}
           UNSIGNED_DEFAULT_OUTCOME: ${{ steps.unsigned_default.outcome }}
+          UNSIGNED_DEFAULT_REPORT_PATH: ${{ steps.unsigned_default.outputs.report-path }}
           INTEGRITY_STATUS: ${{ steps.unsigned_integrity.outputs.status }}
+          INTEGRITY_REPORT_PATH: ${{ steps.unsigned_integrity.outputs.report-path }}
           STALE_PREFLIGHT_STATUS: ${{ steps.unsigned_stale_preflight.outputs.status }}
           STALE_PREFLIGHT_CODE: ${{ steps.unsigned_stale_preflight.outputs.exit-code }}
+          STALE_PREFLIGHT_REPORT_PATH: ${{ steps.unsigned_stale_preflight.outputs.report-path }}
           STALE_CLI_STATUS: ${{ steps.unsigned_stale_cli_error.outputs.status }}
           STALE_CLI_CODE: ${{ steps.unsigned_stale_cli_error.outputs.exit-code }}
+          STALE_CLI_REPORT_PATH: ${{ steps.unsigned_stale_cli_error.outputs.report-path }}
           REPORT_PATH_TRAVERSAL_STATUS: ${{ steps.report_path_traversal.outputs.status }}
           REPORT_PATH_TRAVERSAL_CODE: ${{ steps.report_path_traversal.outputs.exit-code }}
+          REPORT_PATH_TRAVERSAL_PATH: ${{ steps.report_path_traversal.outputs.report-path }}
           REPORT_PATH_ABSOLUTE_STATUS: ${{ steps.report_path_absolute.outputs.status }}
           REPORT_PATH_ABSOLUTE_CODE: ${{ steps.report_path_absolute.outputs.exit-code }}
+          REPORT_PATH_ABSOLUTE_PATH: ${{ steps.report_path_absolute.outputs.report-path }}
           REPORT_PATH_SYMLINK_STATUS: ${{ steps.report_path_symlink.outputs.status }}
           REPORT_PATH_SYMLINK_CODE: ${{ steps.report_path_symlink.outputs.exit-code }}
+          REPORT_PATH_SYMLINK_PATH: ${{ steps.report_path_symlink.outputs.report-path }}
           REPORT_PATH_BUNDLE_STATUS: ${{ steps.report_path_inside_bundle.outputs.status }}
           REPORT_PATH_BUNDLE_CODE: ${{ steps.report_path_inside_bundle.outputs.exit-code }}
+          REPORT_PATH_BUNDLE_PATH: ${{ steps.report_path_inside_bundle.outputs.report-path }}
         run: |
           test "$VALID_STATUS" = VERIFIED
+          test "$VALID_REPORT_PATH" = reports/valid.json
           test "$TAMPERED_STATUS" = FAILED
+          test "$TAMPERED_REPORT_PATH" = reports/tampered.json
           test "$DEFAULT_OUTCOME" = failure
+          test "$TAMPERED_DEFAULT_REPORT_PATH" = reports/tampered-default.json
           test "$UNSIGNED_STATUS" = ERROR
           test "$UNSIGNED_DEFAULT_OUTCOME" = failure
           test "$INTEGRITY_STATUS" = VERIFIED_INTEGRITY_ONLY
+          test "$INTEGRITY_REPORT_PATH" = reports/unsigned-integrity.json
           test "$STALE_PREFLIGHT_STATUS" = ERROR
           test "$STALE_PREFLIGHT_CODE" = 2
           test "$STALE_CLI_STATUS" = ERROR
@@ -316,6 +332,14 @@ jobs:
           test "$REPORT_PATH_SYMLINK_CODE" = 2
           test "$REPORT_PATH_BUNDLE_STATUS" = ERROR
           test "$REPORT_PATH_BUNDLE_CODE" = 2
+          test -z "$UNSIGNED_REPORT_PATH"
+          test -z "$UNSIGNED_DEFAULT_REPORT_PATH"
+          test -z "$STALE_PREFLIGHT_REPORT_PATH"
+          test -z "$STALE_CLI_REPORT_PATH"
+          test -z "$REPORT_PATH_TRAVERSAL_PATH"
+          test -z "$REPORT_PATH_ABSOLUTE_PATH"
+          test -z "$REPORT_PATH_SYMLINK_PATH"
+          test -z "$REPORT_PATH_BUNDLE_PATH"
           test "$(cat ../e3-report-path-traversal.txt)" = traversal-sentinel
           test "$(cat /tmp/e3-report-path-absolute.txt)" = absolute-sentinel
           test -L reports/report-path-symlink-parent

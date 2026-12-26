@@ -46,7 +46,7 @@ outputs:
     description: "0 for a passing result, 1 for FAILED, 2 for input or operational ERROR."
     value: ${{ steps.verify.outputs.exit-code }}
   report-path:
-    description: "Path of a fresh JSON verification report, when one was produced."
+    description: "Path of a fresh JSON report; empty when no report was produced."
     value: ${{ steps.verify.outputs.report-path }}
 
 runs:
@@ -158,7 +158,7 @@ runs:
           echo "::error title=e3bundle::set trusted-keys and min-signatures >= 1, or integrity-only: 'true'"
           echo "status=ERROR" >> "$GITHUB_OUTPUT"
           echo "exit-code=2" >> "$GITHUB_OUTPUT"
-          echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
+          echo "report-path=" >> "$GITHUB_OUTPUT"
           echo "### e3bundle verify: \`ERROR\` (no pinned keys and integrity-only not set)" >> "$GITHUB_STEP_SUMMARY"
           exit 0
         fi
@@ -184,9 +184,13 @@ runs:
             rm -f -- "$REPORT_PATH"
             ;;
         esac
+        report_path_output=""
+        if [ "$status" != "ERROR" ] && [ -s "$REPORT_PATH" ]; then
+          report_path_output="$REPORT_PATH"
+        fi
         echo "status=$status" >> "$GITHUB_OUTPUT"
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
-        echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
+        echo "report-path=$report_path_output" >> "$GITHUB_OUTPUT"
         {
           echo "### e3bundle verify: \`$status\`"
           echo
