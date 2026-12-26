@@ -110,8 +110,13 @@
     const signature = canonicalB64Bytes(record.signature_b64);
     if (!publicKey || publicKey.length !== 32 || !signature || signature.length !== 64) return false;
     try {
-      const payload = Object.assign({}, record);
-      delete payload.signature_b64;
+      // Preserve every own JSON property exactly as the CLI does. Object.assign({}, record)
+      // treats an own "__proto__" field as a prototype mutation and drops it from the
+      // canonical signed payload, which can make browser and CLI verdicts diverge.
+      const payload = Object.create(null);
+      for (const [field, value] of Object.entries(record)) {
+        if (field !== 'signature_b64') payload[field] = value;
+      }
       const key = await crypto.subtle.importKey('raw', publicKey, { name: 'Ed25519' }, false, ['verify']);
       return await crypto.subtle.verify({ name: 'Ed25519' }, key, signature, enc.encode(canonical(payload)));
     } catch (e) {
