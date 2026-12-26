@@ -172,6 +172,67 @@ if (process.env.E3_CONFORMANCE_KEY_REUSE === '1') {
     console.log(`${!signatureAliasDiffs.length && signatureAliasRefused ? 'ok  ' : 'FAIL'} signature-base64-alias ${signatureAliasJs.report.status} exit ${signatureAliasJs.exitCode} ${JSON.stringify(signatureAliasJs.report.findings)}${signatureAliasDiffs.length ? '  differs: ' + signatureAliasDiffs.join(', ') : ''}`);
     if (signatureAliasDiffs.length || !signatureAliasRefused) failures++;
   }
+
+  // A JSON-owned "__proto__" field is signed data, not a prototype directive.
+  // Positive control: both verifiers accept a correctly signed record containing it.
+  const protoPayload = {
+    format: 'e3.signature.v1',
+    manifest_hash: await E3.sha256(E3.canonical(ownManifest)),
+    signer_id: 'proto-positive',
+    role: 'reviewer',
+    signed_at: '2026-12-26T00:00:00Z',
+    public_key_b64: publicKeyB64,
+  };
+  Object.defineProperty(protoPayload, '__proto__', {
+    value: { marker: 'signed-property' }, enumerable: true, configurable: true,
+  });
+  const protoSignatureBytes = new Uint8Array(await crypto.subtle.sign(
+    { name: 'Ed25519' }, keyPair.privateKey, new TextEncoder().encode(E3.canonical(protoPayload)),
+  ));
+  const protoPositiveRecord = {
+    ...protoPayload, signature_b64: Buffer.from(protoSignatureBytes).toString('base64'),
+  };
+  const protoPositiveDir = path.join(tmp, 'signature-proto-positive');
+  writeBundle(protoPositiveDir, own, ownManifest, [protoPositiveRecord]);
+  const protoPositiveTrusted = { 'proto-positive': publicKeyB64 };
+  const protoPositiveJs = await E3.verifyBundle({
+    files: own, manifest: ownManifest, signatures: [protoPositiveRecord],
+    trusted: protoPositiveTrusted, minSignatures: 1,
+  });
+  const protoPositivePy = runCli(protoPositiveDir, protoPositiveTrusted, 1);
+  const protoPositiveDiffs = FIELDS.filter((f) =>
+    JSON.stringify(protoPositiveJs.report[f]) !== JSON.stringify(protoPositivePy.report[f])
+  );
+  if (protoPositiveJs.exitCode !== protoPositivePy.code) protoPositiveDiffs.push(`exit ${protoPositiveJs.exitCode} != ${protoPositivePy.code}`);
+  const protoPositiveOk = protoPositiveJs.report.status === 'VERIFIED'
+    && protoPositiveJs.exitCode === 0 && protoPositivePy.code === 0;
+  console.log(`${!protoPositiveDiffs.length && protoPositiveOk ? 'ok  ' : 'FAIL'} signature-proto-positive ${protoPositiveJs.report.status} exit ${protoPositiveJs.exitCode}${protoPositiveDiffs.length ? '  differs: ' + protoPositiveDiffs.join(', ') : ''}`);
+  if (protoPositiveDiffs.length || !protoPositiveOk) failures++;
+
+  // Negative control: append an unsigned own "__proto__" property after signing.
+  // The browser must not drop it and accept a record the CLI rejects.
+  const protoNegativeRecord = { ...ownSig };
+  Object.defineProperty(protoNegativeRecord, '__proto__', {
+    value: { marker: 'unsigned-extra-property' }, enumerable: true, configurable: true,
+  });
+  const protoNegativeDir = path.join(tmp, 'signature-proto-negative');
+  writeBundle(protoNegativeDir, own, ownManifest, [protoNegativeRecord]);
+  const protoNegativeTrusted = { yo: publicKeyB64 };
+  const protoNegativeJs = await E3.verifyBundle({
+    files: own, manifest: ownManifest, signatures: [protoNegativeRecord],
+    trusted: protoNegativeTrusted, minSignatures: 1,
+  });
+  const protoNegativePy = runCli(protoNegativeDir, protoNegativeTrusted, 1);
+  const protoNegativeDiffs = FIELDS.filter((f) =>
+    JSON.stringify(protoNegativeJs.report[f]) !== JSON.stringify(protoNegativePy.report[f])
+  );
+  if (protoNegativeJs.exitCode !== protoNegativePy.code) protoNegativeDiffs.push(`exit ${protoNegativeJs.exitCode} != ${protoNegativePy.code}`);
+  const protoNegativeRefused = protoNegativeJs.report.status === 'FAILED'
+    && protoNegativeJs.report.findings.includes('signatures[0]: invalid Ed25519 signature')
+    && protoNegativeJs.report.findings.includes('signature threshold not met: 0 < 1');
+  console.log(`${!protoNegativeDiffs.length && protoNegativeRefused ? 'ok  ' : 'FAIL'} signature-proto-negative ${protoNegativeJs.report.status} exit ${protoNegativeJs.exitCode}${protoNegativeDiffs.length ? '  differs: ' + protoNegativeDiffs.join(', ') : ''}`);
+  if (protoNegativeDiffs.length || !protoNegativeRefused) failures++;
+
 }
 
 console.log(failures ? `\n${failures} conformance failure(s)` : '\nall scenarios match the CLI');

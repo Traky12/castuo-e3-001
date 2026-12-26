@@ -1,12 +1,12 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1",
+  "source_base_commit": "21c0a9faa49c60b3854bc99627b309e477e4fad9",
   "source_refs": {
-    "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
+    "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
   "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "global_sha256": "b84e732f00ad7e6e6ef7de21eca4dbb1c6bf36678d5ecbcd4048d944951252fd",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -267,7 +267,7 @@
     },
     {
       "path": "docs/demo/tests/conformance.mjs",
-      "sha256": "64aa83566895041aca55eab537d4b03a5e2ec654b8241628baa304ae25f91203"
+      "sha256": "d14a4e4c116ab0924669620d7d0f96de786d50a5eb85ac5892b9ee4d0505a0c3"
     },
     {
       "path": "docs/demo/tests/importer.mjs",
@@ -303,7 +303,7 @@
     },
     {
       "path": "docs/demo/verifier.js",
-      "sha256": "4b0655904071d35ccc46251f44a4be0060c0dd8b41a42cb9dbe9766e42393675"
+      "sha256": "149c9685d69c61c7d38fb57c9287a5a0dc62e15b06bc585846cbabb9fae3d230"
     },
     {
       "path": "docs/governance/CASTUO-ECOSYSTEM-SYNC-2026-08-22.md",
@@ -499,4 +499,3 @@
     }
   ]
 }
-
