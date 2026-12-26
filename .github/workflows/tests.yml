@@ -205,6 +205,41 @@ jobs:
           for name in ("stale-preflight.json", "stale-cli-error.json"):
               Path("reports", name).write_text(json.dumps(stale), encoding="utf-8")
           PY
+      - name: Seed unsafe report-path sentinels
+        run: |
+          printf 'traversal-sentinel\n' > ../e3-report-path-traversal.txt
+          printf 'absolute-sentinel\n' > /tmp/e3-report-path-absolute.txt
+          mkdir -p reports/report-path-target
+          printf 'symlink-sentinel\n' > reports/report-path-target/report.json
+          ln -s report-path-target reports/report-path-symlink-parent
+      - name: Reject report-path parent traversal before deleting any file
+        id: report_path_traversal
+        uses: ./
+        with:
+          bundle: unsigned
+          report-path: ../e3-report-path-traversal.txt
+          fail-on-error: "false"
+      - name: Reject absolute report-path before deleting any file
+        id: report_path_absolute
+        uses: ./
+        with:
+          bundle: unsigned
+          report-path: /tmp/e3-report-path-absolute.txt
+          fail-on-error: "false"
+      - name: Reject symlinked report-path parent
+        id: report_path_symlink
+        uses: ./
+        with:
+          bundle: unsigned
+          report-path: reports/report-path-symlink-parent/report.json
+          fail-on-error: "false"
+      - name: Reject report-path inside the evidence bundle
+        id: report_path_inside_bundle
+        uses: ./
+        with:
+          bundle: unsigned
+          report-path: unsigned/manifest.json
+          fail-on-error: "false"
       - name: Preflight ERROR must not reuse stale VERIFIED report
         id: unsigned_stale_preflight
         uses: ./
@@ -254,6 +289,14 @@ jobs:
           STALE_PREFLIGHT_CODE: ${{ steps.unsigned_stale_preflight.outputs.exit-code }}
           STALE_CLI_STATUS: ${{ steps.unsigned_stale_cli_error.outputs.status }}
           STALE_CLI_CODE: ${{ steps.unsigned_stale_cli_error.outputs.exit-code }}
+          REPORT_PATH_TRAVERSAL_STATUS: ${{ steps.report_path_traversal.outputs.status }}
+          REPORT_PATH_TRAVERSAL_CODE: ${{ steps.report_path_traversal.outputs.exit-code }}
+          REPORT_PATH_ABSOLUTE_STATUS: ${{ steps.report_path_absolute.outputs.status }}
+          REPORT_PATH_ABSOLUTE_CODE: ${{ steps.report_path_absolute.outputs.exit-code }}
+          REPORT_PATH_SYMLINK_STATUS: ${{ steps.report_path_symlink.outputs.status }}
+          REPORT_PATH_SYMLINK_CODE: ${{ steps.report_path_symlink.outputs.exit-code }}
+          REPORT_PATH_BUNDLE_STATUS: ${{ steps.report_path_inside_bundle.outputs.status }}
+          REPORT_PATH_BUNDLE_CODE: ${{ steps.report_path_inside_bundle.outputs.exit-code }}
         run: |
           test "$VALID_STATUS" = VERIFIED
           test "$TAMPERED_STATUS" = FAILED
@@ -265,6 +308,19 @@ jobs:
           test "$STALE_PREFLIGHT_CODE" = 2
           test "$STALE_CLI_STATUS" = ERROR
           test "$STALE_CLI_CODE" = 2
+          test "$REPORT_PATH_TRAVERSAL_STATUS" = ERROR
+          test "$REPORT_PATH_TRAVERSAL_CODE" = 2
+          test "$REPORT_PATH_ABSOLUTE_STATUS" = ERROR
+          test "$REPORT_PATH_ABSOLUTE_CODE" = 2
+          test "$REPORT_PATH_SYMLINK_STATUS" = ERROR
+          test "$REPORT_PATH_SYMLINK_CODE" = 2
+          test "$REPORT_PATH_BUNDLE_STATUS" = ERROR
+          test "$REPORT_PATH_BUNDLE_CODE" = 2
+          test "$(cat ../e3-report-path-traversal.txt)" = traversal-sentinel
+          test "$(cat /tmp/e3-report-path-absolute.txt)" = absolute-sentinel
+          test -L reports/report-path-symlink-parent
+          test "$(cat reports/report-path-target/report.json)" = symlink-sentinel
+          test -f unsigned/manifest.json
           test ! -e reports/stale-preflight.json
           test ! -e reports/stale-cli-error.json
           grep -q 'hash mismatch: data/readings.csv' reports/tampered.json

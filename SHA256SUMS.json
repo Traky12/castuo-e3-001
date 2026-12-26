@@ -6,7 +6,7 @@
     "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
   "file_count": 121,
-  "global_sha256": "1c01f6c1765be4984a8e76f69515e1a845456fbf69841831eb58dd388be85d42",
+  "global_sha256": "a67d2be37e0108fba27470b5f33c0058412e3e199ec61b3be3d4b9bcfaa9233d",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -95,7 +95,7 @@
     },
     {
       "path": ".github/workflows/tests.yml",
-      "sha256": "cac9bf1985c56e922acd3797c53da48e9e942c0510d0c2243d7eecc04dd89efe"
+      "sha256": "4a77c441902fda7ea5f3fea4cdb495e7158c75b96a355ad0e690956e80ac90cc"
     },
     {
       "path": ".gitignore",
@@ -107,7 +107,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "10d022de54d5367590783716e483007a96059c5d17b6f19c76d265e370a9eeff"
+      "sha256": "b40315830ca50c141a44387932f9da2e0e2d05e8637977ca9716b392b45b1fcb"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -155,7 +155,7 @@
     },
     {
       "path": "action.yml",
-      "sha256": "db4397c4aeb5ad169213e1889540add716022b98a9d3e4f39e0fb9f23b5370be"
+      "sha256": "040905b09cb3db62487f8fad185868a10fce9b3404c66fd9b9185f211bfddbbf"
     },
     {
       "path": "docs/CASTUO_DEEP_AUDIT_2026-08-22.md",
