@@ -17,21 +17,26 @@ Test reports, datasets, audit exports and lab results are often shared as plain 
 
 ## Install
 
-**Release status (2026-10-11):** `v0.1.3` is published as a GitHub alpha prerelease at source commit `3f622a2cfd5cf1826d22d9266b542710d8b0faf1`. The release's Linux tests and clean-wheel smoke test passed. The GitHub Actions container workflow also passed and published `ghcr.io/traky12/e3bundle:0.1.3` for `linux/amd64` and `linux/arm64`, with SBOM and build provenance ([run 38088766046](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766046)).
+**Release state — snapshot 2026-12-26.** The latest published GitHub release is [v0.1.3](https://github.com/Traky12/castuo-e3-001/releases/tag/v0.1.3), an alpha prerelease. The 0.1.3 container image is also published to GHCR. **Neither publication contains the Base64-alias correction now present in the main candidate.**
 
-**Important: the README inside the `v0.1.3` tag is a historical snapshot.** It was committed before publication and still contains the earlier pre-release notice. We are not rewriting the release tag; use this `main` README and the linked run records for current release state. The release remains an alpha: PyPI publication is blocked, public security-advisory fixed-version metadata has not been confirmed here, and the public Pages URL has not been verified as serving this release. No production or independent-validation claim is made.
+- v0.1.3 is affected by a Base64-alias issue that can let one Ed25519 key appear under non-canonical encodings and satisfy a multi-signature threshold more than once. Do not use v0.1.3 for threshold-sensitive decisions.
+- main declares package version 0.1.4 and contains the fix at reviewed baseline commit 21c0a9faa49c60b3854bc99627b309e477e4fad9, but **0.1.4 is not tagged or released**.
+- PyPI publication remains blocked. [Run 38088766020](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766020) ended with invalid-publisher; the root cause is **unconfirmed**. Follow the [PyPI release runbook](docs/PYPI-RELEASE-RUNBOOK.es.md); do not repeat blind attempts.
+- The public fixed-version metadata for the Base64-alias finding has not been confirmed. The existing GHSA-55pc-7v4h-jf7c reference in the changelog must not automatically be assumed to cover this additional finding.
+- The live Pages deployment has not been verified against the 0.1.4 candidate. The repository demo source still documents v0.1.1 example bundles.
 
-**PyPI publication remains blocked; root cause is unconfirmed.** In [run 38088766020](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766020), the build and clean-wheel smoke test passed, but PyPI rejected Trusted Publishing with `invalid-publisher`. Do **not** treat the immutable GitHub `sub` format as the leading cause: Warehouse merged [PR #19422 on 29 January 2026](https://github.com/pypi/warehouse/pull/19422) to stop checking `sub` for GitHub publishers because the structured claims are checked separately. The open [Warehouse issue #19347](https://github.com/pypi/warehouse/issues/19347) concerns generic OIDC support; it does not prove a defect in this GitHub flow. Next, verify that the Pending Publisher actually exists in the expected PyPI account and compare its saved project/owner/repository/workflow/environment fields against the run's non-secret claims, including whitespace and account/project scope. A similar [Warehouse report #20504](https://github.com/pypi/warehouse/issues/20504) received a maintainer response that no pending-publisher row existed for that reporter's project, despite the reporter saying it had been recreated; this is an example of why persistence must be confirmed, not evidence about e3bundle's own record. Stop blind retries, escalate if the stored record and claims appear to match, and keep the release blocked. The manual Twine contingency is a separate owner-approved risk decision, not a fix for OIDC.
+**Controlled source evaluation only — not a published installation.** To inspect the corrected candidate, clone the repository and check out the exact baseline commit:
 
-For controlled source-level evaluation only, the immutable source commit for the GitHub alpha is `3f622a2cfd5cf1826d22d9266b542710d8b0faf1`. The published tag is an alpha prerelease, not a production recommendation. The command below is intentionally not presented as a general installation recommendation while the public advisory, PyPI and Pages gates remain open.
-
-```bash
-git clone --branch v0.1.3 --depth 1 https://github.com/Traky12/castuo-e3-001
+~~~bash
+git clone https://github.com/Traky12/castuo-e3-001.git
 cd castuo-e3-001
+git checkout 21c0a9faa49c60b3854bc99627b309e477e4fad9
+python -m venv .venv
+. .venv/bin/activate
 python -m pip install .
-```
+~~~
 
-The tag's README contains a stale pre-publication statement; this current `main` README is the release-status source of record. PyPI availability, independent review, public advisory fixed-version metadata and deployment of a matching browser demo remain unconfirmed. Python 3.11 or newer.
+On Windows PowerShell, activate with .venv\Scripts\Activate.ps1. This is a source-level candidate for controlled evaluation, not a signed release, a supported general installation route, or a production recommendation. Do not use the historical v0.1.3 installation command for multi-signature threshold decisions.
 
 ## Try it in your browser
 
@@ -151,9 +156,17 @@ Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). The
 
 ## Roadmap (proposed, not committed)
 
-- PyPI distribution (`pip install e3bundle`): blocked at OIDC Trusted Publishing, likely due to the immutable OIDC subject format; follow [the release runbook](docs/PYPI-RELEASE-RUNBOOK.es.md), compare the saved publisher row, escalate if it matches, and use the manual upload contingency only if the owner accepts its temporary account-token risk.
-- Detached signature export and key rotation guidance.
-- Optional RFC 3161 timestamping.
+The current critical path is intentionally limited to the transition from alpha to an early beta:
+
+1. **PR-00 — reconcile status and documentation.** Keep this README, STATUS.md, CHANGELOG.md and package metadata consistent without rewriting historical tags.
+2. **PR-01 — close 0.1.4.** Re-run the exact-head regression suite, validate wheel/sdist, confirm the applicable public security-advisory metadata, obtain an independent review, and publish only after the release gates pass.
+3. **PR-02 — minimum hardening.** Reject duplicate JSON keys, add CLI resource limits, and make --allow-extra warnings explicit in both CLI and JSON reports.
+4. **PR-03 — minimum trust lifecycle.** Document out-of-band key enrollment and manual revocation, with a reproducible negative example. This does not claim automatic revocation.
+5. **External testing.** Start a small pilot cohort after the release gates are clear. The existing [issue #30](https://github.com/Traky12/castuo-e3-001/issues/30) remains the source of record for the formal five-independent-CLI-reproduction target.
+
+PyPI's invalid-publisher root cause remains unconfirmed; see the [release runbook](docs/PYPI-RELEASE-RUNBOOK.es.md). Do not infer the cause from the error alone or retry without a verified corrective change.
+
+**Post-beta, not on the critical path:** RFC 8785 canonicalization, Sigstore/Cosign, TUF, broader SLSA work, RFC 3161 timestamping, encryption, and CASTÚO IoT/UAV adapters.
 
 Changes are recorded in [CHANGELOG.md](CHANGELOG.md). Contributions, bug reports and *reproduction reports* are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). The [public adoption roadmap](docs/PUBLIC_ADOPTION_PLAN.md) records tester-first milestones and community work.
 
@@ -163,16 +176,11 @@ Start in 10 minutes, improve the project in an hour, or become an independent E3
 
 ### What we need now
 
-Targets for Phase 1 of the [public adoption plan](docs/PUBLIC_ADOPTION_PLAN.md), not achievements. Counts as of 2026-10-10, each checkable from the linked source:
+**Tester-gate snapshot — 2026-12-26:** the existing [issue #30](https://github.com/Traky12/castuo-e3-001/issues/30) remains **PAUSED**. No issue carrying the tester-report label was found in the repository at this snapshot; therefore no qualifying independent CLI reproduction is evidenced here. The formal target remains five independent reports.
 
-| Target | Now | Source |
-|---|---|---|
-| Independent reproductions (CLI path) | 0 / 5 | [#30](https://github.com/Traky12/castuo-e3-001/issues/30), label [`tester-report`](https://github.com/Traky12/castuo-e3-001/labels/tester-report) |
-| Merged pull requests from external contributors | 1 / 3 | [CONTRIBUTORS.md](CONTRIBUTORS.md) |
-| Signed independent E3-001 reviews | 0 / 2 | [PROTOCOL.md](PROTOCOL.md) |
-| Known uses of the GitHub Action outside this repository | 0 / 2 | open a [Discussion](https://github.com/Traky12/castuo-e3-001/discussions) to report one |
+Do not restart the recruitment gate until the tested release, applicable public security-advisory metadata and matching public demo status have been reconciled. The author's own runs, GitHub Actions, bots and synthetic identities do not count as external testers.
 
-Scoped tasks: [`good first issue`](https://github.com/Traky12/castuo-e3-001/labels/good%20first%20issue) · [`help wanted`](https://github.com/Traky12/castuo-e3-001/labels/help%20wanted) · [`documentation`](https://github.com/Traky12/castuo-e3-001/labels/documentation) · [`testing`](https://github.com/Traky12/castuo-e3-001/labels/testing).
+Useful existing contribution tasks (check their current state before starting): [clean-install guide #22](https://github.com/Traky12/castuo-e3-001/issues/22), [trusted-key bootstrap and rotation #24](https://github.com/Traky12/castuo-e3-001/issues/24), [reusable GitHub Actions example #25](https://github.com/Traky12/castuo-e3-001/issues/25), and [threat model #26](https://github.com/Traky12/castuo-e3-001/issues/26). Do not create duplicates.
 
 Every change goes through a pull request with public review and automated tests; changes without context, a test or a reason are not merged. An accepted contribution or a successful reproduction is not a validation, certification or institutional endorsement of the project.
 
