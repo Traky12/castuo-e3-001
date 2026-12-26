@@ -6,7 +6,7 @@
     "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
   },
   "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "global_sha256": "7da8ce0d6d9d12d35be129c1a8537f07c7f956660b2fe8fa17a2b6886d6f77c4",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -59,7 +59,7 @@
     },
     {
       "path": ".github/workflows/container.yml",
-      "sha256": "1c5427d0faeb4d480a239b4655d4a796f6d9ec680dbfffd0c5ae627ff0cd3cfa"
+      "sha256": "cad10f632c9ad4a39353e1d3e33afb735f8c75f3702978290fe7659441f7a372"
     },
     {
       "path": ".github/workflows/e3-claim-boundary.yml",
@@ -499,4 +499,3 @@
     }
   ]
 }
-
