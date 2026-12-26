@@ -1,12 +1,12 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1",
+  "source_base_commit": "21c0a9faa49c60b3854bc99627b309e477e4fad9",
   "source_refs": {
-    "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
+    "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
   "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "global_sha256": "b7a539fa5dd6ea48a78adde6f7c0c40961b5b375626098fb2c7f132b34b37b05",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -95,7 +95,7 @@
     },
     {
       "path": ".github/workflows/tests.yml",
-      "sha256": "0f9d6b4b6e00854232361ce35ff7445d14532483bf82bfe4324ba70e8009dc6b"
+      "sha256": "feaf54828fe85c770b95e358bd98b2019584c891c3ba7967b11c13070be88983"
     },
     {
       "path": ".gitignore",
@@ -107,7 +107,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e1e095c20a4be751f780b837d56c74716e03747992bcf7431036e2daadb42a3c"
+      "sha256": "c8d12c46662841f67efcbe66a69ec7f3c611e050d4240c00174b733919e29f08"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -155,7 +155,7 @@
     },
     {
       "path": "action.yml",
-      "sha256": "d9ffb95f03cfcf755a33efa44beeb908ac72a70186d3b3f9e24268aed9ae4047"
+      "sha256": "a2022588eff4ddfbf216717f46f22aa2123fb19184a4babd02d9a628c0d946ad"
     },
     {
       "path": "docs/CASTUO_DEEP_AUDIT_2026-08-22.md",
@@ -499,4 +499,3 @@
     }
   ]
 }
-

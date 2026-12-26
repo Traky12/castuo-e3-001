@@ -10,6 +10,9 @@ All notable changes to this repository are documented here. Versions follow [Sem
 - **`v0.1.3` is vulnerable.** A single Ed25519 public key or signature presented under an alternate, non-canonical Base64 encoding (unused pad bits) was not recognised as the same key, so one key could satisfy a multi-signature threshold more than once and `e3bundle verify` could report `VERIFIED` (exit 0) for a bundle that should be rejected. Reproduced on 2026-12-04 by running the two regression tests below against the `scripts/e3bundle.py` of `v0.1.3`: both fail. The fix is commit `d17458c` on `main`; `0.1.4` is the first candidate version that contains it. Until `0.1.4` is published, no release contains the fix. Do not rely on `v0.1.3` for threshold (multi-signature) decisions.
 
 ### Security
+- Return an empty composite Action `report-path` output whenever verification ends in `ERROR`; expose the path only for a fresh `VERIFIED` or `FAILED` report.
+- Clear the composite Action report path before every verification, validate fresh report/exit-code consistency, and reject stale VERIFIED reports when an input or operational error occurs.
+- Confine composite Action report outputs to safe workspace-relative paths outside the bundle; reject absolute paths, traversal, symlinked parents and non-file targets before clearing stale reports.
 - Compare signature-threshold identities by decoded Ed25519 public-key bytes and reject non-canonical Base64 encodings of public keys and signatures. This closes a key-reuse bypass using alternate unused Base64 pad bits and keeps the CLI and browser verifier aligned.
 - Add Python and browser/CLI regression coverage for a single Ed25519 key presented under two signer IDs through an equivalent Base64 encoding; run the distinct-key conformance scenarios in the existing Pages workflow.
 

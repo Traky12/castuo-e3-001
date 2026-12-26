@@ -40,10 +40,13 @@ inputs:
 
 outputs:
   status:
-    description: "VERIFIED, VERIFIED_INTEGRITY_ONLY, FAILED or ERROR."
+    description: "VERIFIED, VERIFIED_TRUST_NOT_CHECKED, VERIFIED_INTEGRITY_ONLY, FAILED or ERROR."
     value: ${{ steps.verify.outputs.status }}
+  exit-code:
+    description: "0 for a passing result, 1 for FAILED, 2 for input or operational ERROR."
+    value: ${{ steps.verify.outputs.exit-code }}
   report-path:
-    description: "Path of the JSON verification report."
+    description: "Path of a fresh JSON report; empty when no report was produced."
     value: ${{ steps.verify.outputs.report-path }}
 
 runs:
@@ -72,6 +75,80 @@ runs:
         INTEGRITY_ONLY: ${{ inputs.integrity-only }}
       run: |
         set -uo pipefail
+        # Validate and clear the report only inside the workspace and outside the input bundle.
+        if ! python - <<'PY'
+        import os
+        import sys
+        from pathlib import Path
+
+        raw = os.environ.get("REPORT_PATH", "")
+        try:
+            if (
+                not raw
+                or raw != raw.strip()
+                or raw.startswith("/")
+                or chr(92) in raw
+                or ":" in raw
+                or any(ord(char) < 32 or ord(char) == 127 for char in raw)
+            ):
+                raise ValueError("unsafe report path")
+            parts = raw.split("/")
+            if any(part in {"", ".", ".."} for part in parts):
+                raise ValueError("unsafe report path")
+
+            workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
+            bundle_root = Path(os.environ["BUNDLE"]).resolve()
+            target = workspace.joinpath(*parts)
+            resolved_candidate = target.resolve()
+            if not resolved_candidate.is_relative_to(workspace):
+                raise ValueError("report target escapes workspace")
+            if resolved_candidate == bundle_root or bundle_root in resolved_candidate.parents:
+                raise ValueError("report target must be outside the input bundle")
+
+            current = workspace
+            for part in parts[:-1]:
+                current = current / part
+                try:
+                    current.mkdir()
+                except FileExistsError:
+                    pass
+                if current.is_symlink() or not current.is_dir():
+                    raise ValueError("unsafe report directory")
+                if not current.resolve(strict=True).is_relative_to(workspace):
+                    raise ValueError("report directory escapes workspace")
+
+            if target.is_symlink():
+                raise ValueError("report target must not be a symlink")
+            resolved_target = target.parent.resolve(strict=True) / target.name
+            if not resolved_target.is_relative_to(workspace):
+                raise ValueError("report target escapes workspace")
+            if resolved_target == bundle_root or bundle_root in resolved_target.parents:
+                raise ValueError("report target must be outside the input bundle")
+
+            if target.exists():
+                if not target.is_file():
+                    raise ValueError("report target is not a regular file")
+                target.unlink()
+        except (KeyError, OSError, ValueError):
+            print(
+                "invalid report-path: use a workspace-relative file path outside the bundle; "
+                "absolute paths, traversal, control characters and symlinked parents are rejected",
+                file=sys.stderr,
+            )
+            raise SystemExit(2)
+        PY
+        then
+          echo "::error title=e3bundle::unsafe report-path; verifier not started and no prior file was removed"
+          echo "status=ERROR" >> "$GITHUB_OUTPUT"
+          echo "exit-code=2" >> "$GITHUB_OUTPUT"
+          echo "report-path=" >> "$GITHUB_OUTPUT"
+          {
+            echo "### e3bundle verify: ERROR (unsafe report-path)"
+            echo
+            echo "_The verifier was not started. The path was rejected before clearing or writing any report._"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
         # A green VERIFIED must mean pinned signatures. Without pinned keys the caller has to
         # ask for integrity-only explicitly, and the status says so.
         if [ "$INTEGRITY_ONLY" = "true" ]; then
@@ -81,7 +158,7 @@ runs:
           echo "::error title=e3bundle::set trusted-keys and min-signatures >= 1, or integrity-only: 'true'"
           echo "status=ERROR" >> "$GITHUB_OUTPUT"
           echo "exit-code=2" >> "$GITHUB_OUTPUT"
-          echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
+          echo "report-path=" >> "$GITHUB_OUTPUT"
           echo "### e3bundle verify: \`ERROR\` (no pinned keys and integrity-only not set)" >> "$GITHUB_STEP_SUMMARY"
           exit 0
         fi
@@ -92,21 +169,36 @@ runs:
         # Actions runs bash with -e: capture the exit code instead of aborting.
         code=0
         e3bundle "${args[@]}" > /dev/null || code=$?
-        if [ -f "$REPORT_PATH" ]; then
-          status=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$REPORT_PATH")
-        else
-          status=ERROR
+        # Read only a report created by this invocation and require status/exit-code consistency.
+        status=ERROR
+        if [ "$code" -eq 0 ] || [ "$code" -eq 1 ]; then
+          if [ -s "$REPORT_PATH" ]; then
+            status=$(python -c 'import json,sys; r=json.load(open(sys.argv[1], encoding="utf-8")); s=r.get("status") if isinstance(r,dict) else None; print(s if s in {"VERIFIED","VERIFIED_TRUST_NOT_CHECKED","VERIFIED_INTEGRITY_ONLY","FAILED"} else "ERROR")' "$REPORT_PATH") || status=ERROR
+          fi
         fi
-        if [ "$INTEGRITY_ONLY" = "true" ] && [ "$status" = "VERIFIED" ]; then status=VERIFIED_INTEGRITY_ONLY; fi
+        case "$code:$status" in
+          0:VERIFIED|0:VERIFIED_TRUST_NOT_CHECKED|0:VERIFIED_INTEGRITY_ONLY|1:FAILED) ;;
+          *)
+            status=ERROR
+            code=2
+            rm -f -- "$REPORT_PATH"
+            ;;
+        esac
+        report_path_output=""
+        if [ "$status" != "ERROR" ] && [ -s "$REPORT_PATH" ]; then
+          report_path_output="$REPORT_PATH"
+        fi
         echo "status=$status" >> "$GITHUB_OUTPUT"
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
-        echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
+        echo "report-path=$report_path_output" >> "$GITHUB_OUTPUT"
         {
           echo "### e3bundle verify: \`$status\`"
           echo
           echo "Bundle: \`$BUNDLE\` · minimum signatures: $MIN_SIGNATURES · pinned keys: ${TRUSTED_KEYS:-none}"
-          if [ -f "$REPORT_PATH" ]; then
-            python -c 'import json,sys; [print(f"- {f}") for f in json.load(open(sys.argv[1]))["findings"]]' "$REPORT_PATH"
+          if [ "$status" != "ERROR" ] && [ -s "$REPORT_PATH" ]; then
+            python -c 'import json,sys; [print(f"- {f}") for f in json.load(open(sys.argv[1], encoding="utf-8"))["findings"]]' "$REPORT_PATH"
+          else
+            echo "_No fresh JSON report was produced; any previous report was cleared._"
           fi
           echo
           echo "_Integrity and signature check only; not a statement that the content is true._"
