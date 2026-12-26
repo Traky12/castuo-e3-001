@@ -6,7 +6,7 @@
     "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
   },
   "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "global_sha256": "db9360fa38177a25863b582b63ef852311ba838afa4fecc6af0a407e33c9ed73",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -55,7 +55,7 @@
     },
     {
       "path": ".github/workflows/castuo-euvp-gate.yml",
-      "sha256": "bb2ead80f6717f297223d87f47c4d6efc5a77a0812179471f154012acec117c4"
+      "sha256": "26074fb8dede4e3e946fca23c5fd5a3cbff1368173007125a93c6084b468824a"
     },
     {
       "path": ".github/workflows/container.yml",
@@ -499,4 +499,3 @@
     }
   ]
 }
-
