@@ -40,10 +40,13 @@ inputs:
 
 outputs:
   status:
-    description: "VERIFIED, VERIFIED_INTEGRITY_ONLY, FAILED or ERROR."
+    description: "VERIFIED, VERIFIED_TRUST_NOT_CHECKED, VERIFIED_INTEGRITY_ONLY, FAILED or ERROR."
     value: ${{ steps.verify.outputs.status }}
+  exit-code:
+    description: "0 for a passing result, 1 for FAILED, 2 for input or operational ERROR."
+    value: ${{ steps.verify.outputs.exit-code }}
   report-path:
-    description: "Path of the JSON verification report."
+    description: "Path of a fresh JSON verification report, when one was produced."
     value: ${{ steps.verify.outputs.report-path }}
 
 runs:
@@ -72,6 +75,19 @@ runs:
         INTEGRITY_ONLY: ${{ inputs.integrity-only }}
       run: |
         set -uo pipefail
+        # This output belongs to the current invocation. Clear it before every early return.
+        if ! rm -f -- "$REPORT_PATH"; then
+          echo "::error title=e3bundle::cannot clear previous report path; verifier not started"
+          echo "status=ERROR" >> "$GITHUB_OUTPUT"
+          echo "exit-code=2" >> "$GITHUB_OUTPUT"
+          echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
+          {
+            echo "### e3bundle verify: \`ERROR\` (report path could not be cleared)"
+            echo
+            echo "_The verifier was not started. A previous report was not accepted as current evidence._"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
         # A green VERIFIED must mean pinned signatures. Without pinned keys the caller has to
         # ask for integrity-only explicitly, and the status says so.
         if [ "$INTEGRITY_ONLY" = "true" ]; then
@@ -92,12 +108,21 @@ runs:
         # Actions runs bash with -e: capture the exit code instead of aborting.
         code=0
         e3bundle "${args[@]}" > /dev/null || code=$?
-        if [ -f "$REPORT_PATH" ]; then
-          status=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$REPORT_PATH")
-        else
-          status=ERROR
+        # Read only a report created by this invocation and require status/exit-code consistency.
+        status=ERROR
+        if [ "$code" -eq 0 ] || [ "$code" -eq 1 ]; then
+          if [ -s "$REPORT_PATH" ]; then
+            status=$(python -c 'import json,sys; r=json.load(open(sys.argv[1], encoding="utf-8")); s=r.get("status") if isinstance(r,dict) else None; print(s if s in {"VERIFIED","VERIFIED_TRUST_NOT_CHECKED","VERIFIED_INTEGRITY_ONLY","FAILED"} else "ERROR")' "$REPORT_PATH") || status=ERROR
+          fi
         fi
-        if [ "$INTEGRITY_ONLY" = "true" ] && [ "$status" = "VERIFIED" ]; then status=VERIFIED_INTEGRITY_ONLY; fi
+        case "$code:$status" in
+          0:VERIFIED|0:VERIFIED_TRUST_NOT_CHECKED|0:VERIFIED_INTEGRITY_ONLY|1:FAILED) ;;
+          *)
+            status=ERROR
+            code=2
+            rm -f -- "$REPORT_PATH"
+            ;;
+        esac
         echo "status=$status" >> "$GITHUB_OUTPUT"
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
@@ -105,8 +130,10 @@ runs:
           echo "### e3bundle verify: \`$status\`"
           echo
           echo "Bundle: \`$BUNDLE\` · minimum signatures: $MIN_SIGNATURES · pinned keys: ${TRUSTED_KEYS:-none}"
-          if [ -f "$REPORT_PATH" ]; then
-            python -c 'import json,sys; [print(f"- {f}") for f in json.load(open(sys.argv[1]))["findings"]]' "$REPORT_PATH"
+          if [ "$status" != "ERROR" ] && [ -s "$REPORT_PATH" ]; then
+            python -c 'import json,sys; [print(f"- {f}") for f in json.load(open(sys.argv[1], encoding="utf-8"))["findings"]]' "$REPORT_PATH"
+          else
+            echo "_No fresh JSON report was produced; any previous report was cleared._"
           fi
           echo
           echo "_Integrity and signature check only; not a statement that the content is true._"
