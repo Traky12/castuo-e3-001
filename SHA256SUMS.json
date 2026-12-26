@@ -6,7 +6,7 @@
     "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
   },
   "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "global_sha256": "4efe165e5815eca38bc363d3760c8a84594ecf3ad1b9175d8d4edbe877682374",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -71,7 +71,7 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "sha256": "dc43af0048c0475d7e828a6aa512c4b1dd98566c946f8e12d01d75c44307d143"
+      "sha256": "511cf3838d006aedf34cd208a60fcb6897bd0fc29a18be910674f67859e809c7"
     },
     {
       "path": ".github/workflows/public-snapshot-firewall.yml",
@@ -91,7 +91,7 @@
     },
     {
       "path": ".github/workflows/source-cli-browser-parity.yml",
-      "sha256": "9ff69188010c79ee0a478bd619460152a4ede91fb675438d732f13d4b3b6c5fd"
+      "sha256": "1cb34364193f765fc3f6e04a93dc763e2a06d452c2b2e97487bb3087a540acad"
     },
     {
       "path": ".github/workflows/tests.yml",
@@ -499,4 +499,3 @@
     }
   ]
 }
-
