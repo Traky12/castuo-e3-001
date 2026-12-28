@@ -71,6 +71,14 @@ docker run --rm -v "$PWD/examples/bundles:/data:ro" e3bundle:local verify valid 
 The S-001A validator's synthetic demo is expected to report `DEMO_VALIDATED`, never `VERIFIED_FOR_G2`, and the G2 evaluator must block it. That is an intentional assurance boundary, not a failing test.
 
 ## Pull requests
+## Contribution provenance — proposal, not yet in force
+
+The project is evaluating the Developer Certificate of Origin (DCO) 1.1 as a future contribution-provenance mechanism instead of a copyright-assignment CLA. The proposal and current evidence are recorded in [docs/LICENSING.md](docs/LICENSING.md).
+
+**This is not currently a merge requirement.** Do not treat historical commits as DCO-signed, and do not infer contributor consent from a merged pull request or the contributor list. The maintainer must approve the policy, obtain legal review, announce an effective date, and enable an automated PR check before any DCO sign-off becomes mandatory. No retroactive sign-off is requested by this proposal.
+
+A DCO would be a human contributor's certification that they have the right to submit their contribution under the stated licence; it would not assign copyright to the maintainer. An AI tool cannot sign a DCO.
+
 
 - One purpose per pull request; add a focused test for every behaviour change and negative cases for security-sensitive code (tests first is preferred).
 - Explain what changes, why, and how you validated it. Fill in the pull request template.
