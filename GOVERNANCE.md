@@ -1,4 +1,12 @@
 # Governance
+# Governance
+
+## Licensing and contribution provenance
+
+The current e3bundle licence remains MIT; this repository does not authorize relicensing, copyright assignment, or a new grant of trademark rights through documentation alone. See [docs/LICENSING.md](docs/LICENSING.md) for the read-only licence snapshot, known limitations, and pending decisions.
+
+A DCO 1.1 mechanism is proposed for future contributions but is **not in force**. It must not be applied retroactively. A future adoption requires maintainer approval, legal review, a public effective date, an automated PR check, and explicit handling of historical contributor rights. AI-assisted work remains the responsibility of the human submitting and reviewing it; AI tools are not DCO signatories.
+
 
 ## Roles
 
