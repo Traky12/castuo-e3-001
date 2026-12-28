@@ -1,12 +1,12 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1",
+  "source_base_commit": "21c0a9faa49c60b3854bc99627b309e477e4fad9",
   "source_refs": {
-    "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
+    "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
-  "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "file_count": 122,
+  "global_sha256": "025803b484bc72cdf83b060d0c7e1c4416da241fc3f04466194a2acddd68fdc4",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -115,7 +115,7 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "322a70f653d79d352d6c9e01ccd31464166d1da9b90d89484941c171c3bb0e8d"
+      "sha256": "bb65bd1503440e8812023446e7360d1b3ac6afa63ca5f1f40086011b46e317d8"
     },
     {
       "path": "CONTRIBUTORS.md",
@@ -127,7 +127,7 @@
     },
     {
       "path": "GOVERNANCE.md",
-      "sha256": "d9e400f09c661143c49acc69e1b7de15285ea25dfb8dd276fc8bd7eb1d1eb5d8"
+      "sha256": "f6d99a9ffa189216a06b0200cc7050db3b54b2f11c86915e50c570d8824d5be0"
     },
     {
       "path": "LICENSE",
@@ -139,7 +139,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "281567dd74567743cfcee7609d33188773c5af0821544523e8a112709c9817dc"
+      "sha256": "915ba94e5ed323f9dc945e3cfcbdac9fbeae15ac8e9588c5ccc3acf7b7352cd9"
     },
     {
       "path": "SECURITY.md",
@@ -184,6 +184,10 @@
     {
       "path": "docs/LEGAL-CLAIM-BOUNDARY.es.md",
       "sha256": "d665eefb8122389fa19046e6b83f8c7efa277da8b96fce4075da06b3d22b1898"
+    },
+    {
+      "path": "docs/LICENSING.md",
+      "sha256": "dbccba0a4e6562d2f71536712ced4cb6fd061a36167d387458ff22bdba30f2d2"
     },
     {
       "path": "docs/OPERATING_RUNBOOK.es.md",
@@ -499,4 +503,3 @@
     }
   ]
 }
-

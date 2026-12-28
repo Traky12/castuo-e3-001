@@ -11,6 +11,8 @@
 
 It is part of the E3-001 public protocol of CASTÚO-SYSTEM, but it works on any directory and needs nothing from CASTÚO.
 
+Licensing, contribution provenance and project-name boundaries are documented in [docs/LICENSING.md](docs/LICENSING.md).
+
 ## Why
 
 Test reports, datasets, audit exports and lab results are often shared as plain folders or zips. Months later, nobody can easily show that the files are the ones that were reviewed, or who approved them. Hosted signing services solve this, but add accounts, network access and a third party. `e3bundle` keeps it to one Python file, one dependency (`cryptography`) and plain JSON you can read.
