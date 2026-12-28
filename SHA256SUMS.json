@@ -1,14 +1,11 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1",
-  "source_refs": {
-    "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
-  },
-  "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "base_commit": "16bfe53cfcb1f916b29800e81a725071f0d79851",
   "algorithm": "SHA-256",
-  "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
+  "file_count": 105,
+  "global_sha256": "f9e18cc05bf12460370392a571614a5c0a3dda6e75672a8559c2c215090492fa",
+  "aggregation": "SHA256(concat(sorted(relative-path UTF-8 + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
   "gitlinks": [],
   "promotion": "BLOCKED",
@@ -59,35 +56,31 @@
     },
     {
       "path": ".github/workflows/container.yml",
-      "sha256": "1c5427d0faeb4d480a239b4655d4a796f6d9ec680dbfffd0c5ae627ff0cd3cfa"
+      "sha256": "eacdbe0cc4659c58585b80acd4b20884c9e18ab5dbb95ca6292b09585a0f966f"
     },
     {
       "path": ".github/workflows/e3-claim-boundary.yml",
       "sha256": "f0b8be15469795abcc5fbecde441eb1416ff96b3fc718e0bf71f9af8ac723993"
     },
     {
-      "path": ".github/workflows/e3-full-assurance-candidate.yml",
-      "sha256": "fd4000a70529bb90e20e2281e3f1747ee98e37237164454532663f9baaa4bcb5"
-    },
-    {
       "path": ".github/workflows/pages.yml",
-      "sha256": "dc43af0048c0475d7e828a6aa512c4b1dd98566c946f8e12d01d75c44307d143"
+      "sha256": "d69f346efd268efed2caff36956219e2bb4b9ac4358dd4486c6b21520b559b0e"
     },
     {
       "path": ".github/workflows/public-snapshot-firewall.yml",
-      "sha256": "43ffe3fafb6a6a51a12e128d75e5c133f7064ccc14eb80edb841ac2215c612d7"
+      "sha256": "188ba3900fb5d21764603ad6f57f03514031809b73e72ca3eb63fd6b110815d3"
     },
     {
       "path": ".github/workflows/public-snapshot.yml",
-      "sha256": "3111b5561d2a1ba0500d781996e1bb630c70fae8aa15ef99c3e4e7976d0fbbaa"
+      "sha256": "36d49f1c700e0ae4675a0d87d1ef7981c2ddc6050af8798d4f091898441e5d91"
     },
     {
       "path": ".github/workflows/publish-pypi.yml",
-      "sha256": "ae90bcc2f2098126119eeb7c56e45d737ee8193a4b157d65b50ac6704c8c4800"
+      "sha256": "c563ecab4a90254fb29d630c391aeb2841f19c066354a105b59dbb39f024835e"
     },
     {
       "path": ".github/workflows/secret-scan.yml",
-      "sha256": "9548ae1415880b2031eaf928ab60ca1da17e65a5a0f317ce469260987cc6cca8"
+      "sha256": "0a589d5f7a131b5becbef626ec33edb0e246d28ed1cb8121941fa868085f2689"
     },
     {
       "path": ".github/workflows/source-cli-browser-parity.yml",
@@ -95,7 +88,7 @@
     },
     {
       "path": ".github/workflows/tests.yml",
-      "sha256": "0f9d6b4b6e00854232361ce35ff7445d14532483bf82bfe4324ba70e8009dc6b"
+      "sha256": "322aecfebd85fcf8f73762ba0076700d350a2ce06c233c2a13f43fbd443d5586"
     },
     {
       "path": ".gitignore",
@@ -107,7 +100,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e1e095c20a4be751f780b837d56c74716e03747992bcf7431036e2daadb42a3c"
+      "sha256": "28437aa2c26b77130bce90e5d3c3d4ab59e9ff0c5ff31a11f5ffe4c359749d29"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -115,7 +108,7 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "322a70f653d79d352d6c9e01ccd31464166d1da9b90d89484941c171c3bb0e8d"
+      "sha256": "0c05246d062b5a379a7ff7a0f627158e224a7011adc3594d6ca538c28baf128c"
     },
     {
       "path": "CONTRIBUTORS.md",
@@ -135,11 +128,11 @@
     },
     {
       "path": "PROTOCOL.md",
-      "sha256": "67a9afe0f55ae459093435bd36af80731f9ffb1ca7499d7c0291ab67316af6ef"
+      "sha256": "a8a45b6790c9216907380a170a9258f7f06e57c42702e4380354e8e5b088046e"
     },
     {
       "path": "README.md",
-      "sha256": "281567dd74567743cfcee7609d33188773c5af0821544523e8a112709c9817dc"
+      "sha256": "0c1963455618b29d83787da4be98878e065592c5bb7f84d9961608c1206acaf2"
     },
     {
       "path": "SECURITY.md",
@@ -147,7 +140,7 @@
     },
     {
       "path": "STATUS.md",
-      "sha256": "ddb396f4d3ba5e1e240d051815454c5d7876b594a5cddd4e6177505c3c9fb0a2"
+      "sha256": "305482cfb03dee3fdbe01f2420c217e450fb97f16561b9bd48845211af732437"
     },
     {
       "path": "SUPPORT.md",
@@ -155,7 +148,7 @@
     },
     {
       "path": "action.yml",
-      "sha256": "d9ffb95f03cfcf755a33efa44beeb908ac72a70186d3b3f9e24268aed9ae4047"
+      "sha256": "08864a5616679a1568d5038269a0a0e75d9c3753449ab8b3834db8c29b90abd4"
     },
     {
       "path": "docs/CASTUO_DEEP_AUDIT_2026-08-22.md",
@@ -167,51 +160,31 @@
     },
     {
       "path": "docs/E3-001.md",
-      "sha256": "7c265124d8febc7e272dae6514f232aa79aa42931e850bf7255798d1d52563d2"
-    },
-    {
-      "path": "docs/E3-COMBINED-CANDIDATE-20261101.es.md",
-      "sha256": "50b79428fbb11ab8547a05f8a0501730e2be530b8422830598fb80e2f8bbd020"
+      "sha256": "9e7be91125c64264f759a882558886db1ff2f049d6b8c8ea63804ea975b1a6a5"
     },
     {
       "path": "docs/E3-RECONCILIATION-85-91-108.es.md",
       "sha256": "79d4e9bce886da7c6e3871684dfe3262dce0208fd11044443f878d9062c1388e"
     },
     {
-      "path": "docs/KEY-LIFECYCLE.es.md",
-      "sha256": "02630cbdcf7e414add3cddf0e4137117a35a1896cf4cc1aa384c079176d1ee79"
-    },
-    {
-      "path": "docs/LEGAL-CLAIM-BOUNDARY.es.md",
-      "sha256": "d665eefb8122389fa19046e6b83f8c7efa277da8b96fce4075da06b3d22b1898"
-    },
-    {
       "path": "docs/OPERATING_RUNBOOK.es.md",
-      "sha256": "18330c7334d98fec08f1450f56e77518fa92e50cd65c52b5671a4e0a4031076c"
+      "sha256": "0783ce90604f5a321904ee0a4177aebf589a7937e5eb829bad8b09bc02774085"
     },
     {
       "path": "docs/PUBLIC_ADOPTION_PLAN.md",
-      "sha256": "55acbf78926efd3ba437460bd87dc05ba1e7754c029770807cec2c7eebf9c71a"
+      "sha256": "5485dd049e9adf875769c35820672cd966e85d8bc6053d365c302ed2c202edaa"
     },
     {
       "path": "docs/PUBLIC_SNAPSHOT.md",
-      "sha256": "4b3be664119f158a974ae37bade2521c134e617f8974651fe593a35c65e74684"
+      "sha256": "18e98db17a418ea033bae2760a427076792f8f3e7c5d5b392645e9450e948e72"
     },
     {
       "path": "docs/PYPI-RELEASE-RUNBOOK.es.md",
-      "sha256": "ac93fb31dea35689337188f0934c45c883a959b205c34b53419bf7917c151832"
-    },
-    {
-      "path": "docs/architecture/PROPOSED-HANDOFF-CONTRACT.md",
-      "sha256": "c0667124357702533a22cdd0383869ce22c89ea9f6e749cb6b0c9a8fa63e800a"
+      "sha256": "ab3dc56a8066532ae82e1a6d904f31723e24ff8c3f90600491c7e8dc3cdab9e3"
     },
     {
       "path": "docs/assets/demo.svg",
       "sha256": "1f0628ff2ff7f65fdea5ef5e7d84e786713416a96da1c808908c01ec87d3fbf8"
-    },
-    {
-      "path": "docs/demo/INTEGRACION_SEGURIDAD_ECOSISTEMA.md",
-      "sha256": "139ba86de6eeb2362c1c6fc38d2aa8daeb8323e9a4128a623b127d61e9b9fffc"
     },
     {
       "path": "docs/demo/LEGAL-PUBLICATION.md",
@@ -219,7 +192,7 @@
     },
     {
       "path": "docs/demo/THREAT-MODEL.md",
-      "sha256": "2175cb82a0c1f4f1436113ab0582c4689819d5bebe51915d61f5e7856c37d532"
+      "sha256": "6d9578f842ba0611312b089d208de1bd45740ad9abf393cd7781a7d00eec0f16"
     },
     {
       "path": "docs/demo/assets/logo.jpg",
@@ -227,7 +200,7 @@
     },
     {
       "path": "docs/demo/crear.html",
-      "sha256": "da7584fa346d5a9c3c7dcbbc4bb179d3fbaf06d81973040c4b3afb1e367dfbd8"
+      "sha256": "890808326914d7bc348c4092ad6ffca396fd5ed90e7d0ecc4b3cc734aa4c0e0f"
     },
     {
       "path": "docs/demo/crear.js",
@@ -243,7 +216,7 @@
     },
     {
       "path": "docs/demo/index.html",
-      "sha256": "bb76c819174bc27746a493cc20b19bb22386fb83bb33ccc33118339be11356d3"
+      "sha256": "0c3e041e0814546d1f75a8c81e110d584c794207d9ea809f67659802cfe7ba59"
     },
     {
       "path": "docs/demo/input.js",
@@ -251,11 +224,11 @@
     },
     {
       "path": "docs/demo/legal.html",
-      "sha256": "72fe06818484e05907d8b100b3b3df9091e1a9ead9ee643bca6e4fd099a2da69"
+      "sha256": "96ad2b0ddab3bd048d555f5cec6c00d64d1d151017174a20e9134441d50728d2"
     },
     {
       "path": "docs/demo/paquete.html",
-      "sha256": "d8d03f7300bf4a302874271fb69bb85f2cf628b5b416e7e001bba87969bbfa35"
+      "sha256": "bfeaac1771f709a8206ca07cad01b0b22f5dd250ab6bca00cde7f2c95959bda3"
     },
     {
       "path": "docs/demo/paquete.js",
@@ -283,15 +256,15 @@
     },
     {
       "path": "docs/demo/tests/ui/demo.spec.mjs",
-      "sha256": "e1db0449a90923afadd1d2b14a59aad3758ad859ab130cdd4d423d3f1d7fe963"
+      "sha256": "4a64db70852fcb5f0b5099d975115af2ec0e174c3a090dbaa2766b271e4f25f0"
     },
     {
       "path": "docs/demo/tests/ui/package-lock.json",
-      "sha256": "5f360636d827122287a6a54615565ba3b685630a0e28ff0c9c36a4ef6b913243"
+      "sha256": "001a321cfb310c319bdfb8db23b8ec1401aa69e04bf8172acc10e60ce1ea3f9e"
     },
     {
       "path": "docs/demo/tests/ui/package.json",
-      "sha256": "33994876ab2dfb7f516b92fea46c44335c38bacff585c3ef072fd569d99c56f7"
+      "sha256": "2fc082249bdfb461115c8eb6f0686d84355166b91db3b5f01136de2436521ade"
     },
     {
       "path": "docs/demo/tests/ui/paquete.spec.mjs",
@@ -308,22 +281,6 @@
     {
       "path": "docs/governance/CASTUO-ECOSYSTEM-SYNC-2026-08-22.md",
       "sha256": "735d7ef0182b8d21e8f4410bcb775034813a2339481e9b4f30bd405fb170e292"
-    },
-    {
-      "path": "docs/governance/PROPOSED-HANDOFF-GOVERNANCE.md",
-      "sha256": "53e743d243e6bc8606350cad75a531875626101b650ab7d91b6f1f6d8f2e9bb2"
-    },
-    {
-      "path": "docs/integrations/DATAROBOT-JDBC-POLICY.md",
-      "sha256": "19ed11fc45d638f174d9ca4c0c6b37023cb0d508111f711a12c57c6e2d8e6838"
-    },
-    {
-      "path": "docs/tutorial-dataset-tampering.es.md",
-      "sha256": "6246f96ca1cdce1a5aceab4353888bcc443b6a7fa5530d2ce75e3209ec91f2b5"
-    },
-    {
-      "path": "docs/tutorial-dataset-tampering.md",
-      "sha256": "18d6b2864de749d0434f3d004e0bc877db883107f504b62f8d7af8d2077039bf"
     },
     {
       "path": "examples/bundles/README.md",
@@ -366,12 +323,8 @@
       "sha256": "66bee6a4ee1d1ca5a487aba1d6f332fcc64305da6a1e850f50c4fae89b90a764"
     },
     {
-      "path": "examples/ecosystem/synthetic-edge.jsonl",
-      "sha256": "bb889eabe7d6c31c4a2781dee3ee1a6bb7d2b328caed7ba57993a4246b849cb6"
-    },
-    {
       "path": "examples/make_demo_bundle.py",
-      "sha256": "14c84814c7b7a0ff44615229b5c22a43e104dea92d8a1d1051fe6151a284ebb9"
+      "sha256": "0d5f7561ff42791e9c17bb25b6e82b140b82ffc8fdd7b2f2cfe0212724efee44"
     },
     {
       "path": "examples/make_example_bundles.py",
@@ -379,7 +332,7 @@
     },
     {
       "path": "pyproject.toml",
-      "sha256": "65eae68fcfc746d5100c2f32af6e659043fec5fdacdf58b2bcac2bf828b133ec"
+      "sha256": "8859579b91059a5c21c40da082829352722ab6f090f9e177f8cfe10bf88dd431"
     },
     {
       "path": "requirements.txt",
@@ -398,10 +351,6 @@
       "sha256": "2e32c085130332e79e38cb90da571f700654315d80ca8e4df6d9cbfcc0c0bae0"
     },
     {
-      "path": "scripts/demo_ecosystem_bridge.py",
-      "sha256": "f0e6fe31431d1ec49aa74204fccee33105ddedf4eaa4761fb26bb92919b86898"
-    },
-    {
       "path": "scripts/e3bundle.py",
       "sha256": "62be127a1b3ccc0c1bed3b7917bb2201f1146b4270b570d100ae2ce64ebafc3b"
     },
@@ -411,7 +360,7 @@
     },
     {
       "path": "scripts/preflight_public_snapshot.py",
-      "sha256": "e80b4f157fa769f9911b8499304cfbed003ec4b2643ef58cb5418bd46079a533"
+      "sha256": "817879cbc86e526b8562c0667875f39c7b8c3f598f89470b03ffdedf05b6c96e"
     },
     {
       "path": "scripts/publish_public_snapshot.py",
@@ -423,7 +372,7 @@
     },
     {
       "path": "scripts/validate_external_evidence_bundle.py",
-      "sha256": "4638ff087cc0aedc6feb70df969cf6dc175179c4b458bc3be2b3b682249116fb"
+      "sha256": "6e33dbd437789f838927cbdc5bbdd37685f99f1fbc891bb0444b75fad3a150f7"
     },
     {
       "path": "scripts/validate_public_snapshot.py",
@@ -431,7 +380,7 @@
     },
     {
       "path": "scripts/validate_public_snapshot_firewall.py",
-      "sha256": "2d29b63a17937b71d58610dbdc901bfd40848ae972df3b1c418894465d802eee"
+      "sha256": "284361cf93cb4395cc0fd5ba62f94c891da6584550a1cd570117491730a510b2"
     },
     {
       "path": "templates/evidence-envelope.json",
@@ -446,14 +395,6 @@
       "sha256": "15187d2086a64a894b49b9f853cbac31605014d1fb67463c415e006606b26a9e"
     },
     {
-      "path": "tests/test_dataset_tampering_tutorial.py",
-      "sha256": "e73f4eb8b93b30520a1ff8ed64c2d753876be904c499d0afb26a7071420efbc9"
-    },
-    {
-      "path": "tests/test_demo_ecosystem_bridge.py",
-      "sha256": "e78646db9ba0e38548d5369e4e5eab34278d3ff45f36c53ec7a11cd9fb767773"
-    },
-    {
       "path": "tests/test_e3bundle.py",
       "sha256": "a2e0bc592f83a68fdd036ff8d33d2d7c5338fd98ddfe473810d0afaac97598e1"
     },
@@ -463,11 +404,11 @@
     },
     {
       "path": "tests/test_examples_and_packaging.py",
-      "sha256": "e08b6322c9348fbf05ae296c9ad27866e988d624383f30ea04aec13b06c055ae"
+      "sha256": "71261a967a8b7f484f3b2dab4464ee542b3b956bc0062d32cd3fb08978109d6e"
     },
     {
       "path": "tests/test_preflight_public_snapshot.py",
-      "sha256": "162a3c3522e0487570ad54b7939f1d468539a5b7024106570edab9be94606380"
+      "sha256": "fbc364dd7bb7403c1d6784a346032e69a6dc64b239193f978d5a1fae8e2b1267"
     },
     {
       "path": "tests/test_public_advisory_gate.py",
@@ -475,11 +416,7 @@
     },
     {
       "path": "tests/test_public_snapshot_firewall.py",
-      "sha256": "60b5464d073ecadf3bef8526ede6a4964970aec3c53e4b6b8c550f87a369380b"
-    },
-    {
-      "path": "tests/test_public_snapshot_workflow_security.py",
-      "sha256": "9423cd03c18bf49f01675fe26b5529f8c4631c28b9f9a3fa30cd1d2bc6a4e9b7"
+      "sha256": "208eec5d13c4624cfd97f528400b34bfce2fd6b1184af7f2f05021cde5926489"
     },
     {
       "path": "tests/test_publish_public_snapshot.py",
@@ -491,12 +428,8 @@
     },
     {
       "path": "tests/test_validate_external_evidence_bundle.py",
-      "sha256": "fd601a51fdf5de74198a8a55746b5f73027bbdad8c62c2a395dd457d59a5bd6f"
-    },
-    {
-      "path": "trust/e3-001-trust-store.json",
-      "sha256": "9a1564919f013db685d757cd2985ed56701d1bcda94f6453cb17c4d6b1b5cd62"
+      "sha256": "8aee68664f428dd6e93ec08495d2206d1a0b9e33d18fc496f2f11f1a13347c9e"
     }
-  ]
+  ],
+  "source_base_commit": "f91359451db2af2b93820d60b1a6453f1628a3c5"
 }
-
