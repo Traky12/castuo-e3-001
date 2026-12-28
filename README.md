@@ -72,6 +72,8 @@ $ echo $?
 
 Both commands run in CI on every change, so this output is checked, not illustrative.
 
+Read the full [dataset-tampering walkthrough in English](docs/tutorial-dataset-tampering.md) or [en español](docs/tutorial-dataset-tampering.es.md) to reproduce signing, trusted-key verification, and the edit/add/delete negative cases from a clean workspace.
+
 For a human-readable summary, add `--format text`:
 
 ```console
@@ -141,6 +143,8 @@ A `VERIFIED` result means the declared files are unchanged and enough valid sign
 
 The bundle format `e3.bundle.v1` is **experimental** and may change before `1.0`.
 
+Legal claim boundary and pre-pilot controls: [docs/LEGAL-CLAIM-BOUNDARY.es.md](docs/LEGAL-CLAIM-BOUNDARY.es.md).
+
 ## Security
 
 Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). The tool never reads private keys during `verify`, makes no network calls and does not modify the bundle.
@@ -175,6 +179,8 @@ Every change goes through a pull request with public review and automated tests;
 ---
 
 ## E3-001 protocol
+
+**Signer trust is fail-closed.** `trust/e3-001-trust-store.json` contains no enrolled runner, reviewer or publisher keys yet. External evidence cannot qualify for G2 and a public snapshot cannot pass its publication firewall until those identities and key fingerprints are verified out of band and enrolled through separate reviewed changes. A public key embedded in a snapshot is not, by itself, a trust anchor. The synthetic demo remains `DEMO_VALIDATED` only; this is not production readiness, independent review or certification. See [key lifecycle and revocation policy](docs/KEY-LIFECYCLE.es.md).
 
 `e3bundle` is also the public tooling of the CASTÚO-SYSTEM E3-001 public protocol for controlled independent reproduction. Controlled-review material may be provided under defined review conditions; the private core stays outside the public scope, and a successful reproduction does not validate, certify or promote it. Castuo-system remains the private canonical authority for current technical state and promotion decisions.
 
