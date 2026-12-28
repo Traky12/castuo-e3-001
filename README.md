@@ -17,21 +17,17 @@ Test reports, datasets, audit exports and lab results are often shared as plain 
 
 ## Install
 
+> **Security notice · 2026-12-28.** The published `v0.1.3` alpha has a defect in handling non-canonical Base64 encodings of Ed25519 public-key and signature fields. Regression tests reproduced a case where alternate encodings could let the same key count more than once toward a multi-signature threshold and produce a false `VERIFIED` result. Do not rely on the `v0.1.3` CLI, composite Action or GHCR image for signature-threshold decisions. The fix is present in `main` at commit [`d17458c`](https://github.com/Traky12/castuo-e3-001/commit/d17458cd0dac6985f69004a03221deea853964f3); `0.1.4` remains an unpublished candidate. The current `main` HEAD (`21c0a9faa49c60b3854bc99627b309e477e4fad9`) returned no CI status entries or workflow-run records in the repository query, so no source commit or container is recommended yet. See the [security details in CHANGELOG.md](CHANGELOG.md#security-advisory-affects-013) and the [Spanish security notice](docs/SECURITY-NOTICE-BASE64.es.md). No public fixed-version advisory URL is asserted here.
+
 **Release status (2026-10-11):** `v0.1.3` is published as a GitHub alpha prerelease at source commit `3f622a2cfd5cf1826d22d9266b542710d8b0faf1`. The release's Linux tests and clean-wheel smoke test passed. The GitHub Actions container workflow also passed and published `ghcr.io/traky12/e3bundle:0.1.3` for `linux/amd64` and `linux/arm64`, with SBOM and build provenance ([run 38088766046](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766046)).
 
 **Important: the README inside the `v0.1.3` tag is a historical snapshot.** It was committed before publication and still contains the earlier pre-release notice. We are not rewriting the release tag; use this `main` README and the linked run records for current release state. The release remains an alpha: PyPI publication is blocked, public security-advisory fixed-version metadata has not been confirmed here, and the public Pages URL has not been verified as serving this release. No production or independent-validation claim is made.
 
 **PyPI publication remains blocked; root cause is unconfirmed.** In [run 38088766020](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766020), the build and clean-wheel smoke test passed, but PyPI rejected Trusted Publishing with `invalid-publisher`. Do **not** treat the immutable GitHub `sub` format as the leading cause: Warehouse merged [PR #19422 on 29 January 2026](https://github.com/pypi/warehouse/pull/19422) to stop checking `sub` for GitHub publishers because the structured claims are checked separately. The open [Warehouse issue #19347](https://github.com/pypi/warehouse/issues/19347) concerns generic OIDC support; it does not prove a defect in this GitHub flow. Next, verify that the Pending Publisher actually exists in the expected PyPI account and compare its saved project/owner/repository/workflow/environment fields against the run's non-secret claims, including whitespace and account/project scope. A similar [Warehouse report #20504](https://github.com/pypi/warehouse/issues/20504) received a maintainer response that no pending-publisher row existed for that reporter's project, despite the reporter saying it had been recreated; this is an example of why persistence must be confirmed, not evidence about e3bundle's own record. Stop blind retries, escalate if the stored record and claims appear to match, and keep the release blocked. The manual Twine contingency is a separate owner-approved risk decision, not a fix for OIDC.
 
-For controlled source-level evaluation only, the immutable source commit for the GitHub alpha is `3f622a2cfd5cf1826d22d9266b542710d8b0faf1`. The published tag is an alpha prerelease, not a production recommendation. The command below is intentionally not presented as a general installation recommendation while the public advisory, PyPI and Pages gates remain open.
+**Installation status: blocked for evaluation that depends on signature thresholds.** No install command is recommended at this time. Do not install or pin `v0.1.3`; its CLI, Action and container share the known Base64-alias limitation. The correction is on `main`, but no exact-commit CI result is currently available to support a replacement source-build recommendation. Reconsider installation only after a fixed release has completed the required exact-commit tests, packaging checks, security review and independent review.
 
-```bash
-git clone --branch v0.1.3 --depth 1 https://github.com/Traky12/castuo-e3-001
-cd castuo-e3-001
-python -m pip install .
-```
-
-The tag's README contains a stale pre-publication statement; this current `main` README is the release-status source of record. PyPI availability, independent review, public advisory fixed-version metadata and deployment of a matching browser demo remain unconfirmed. Python 3.11 or newer.
+The `v0.1.3` tag and its historical README remain unchanged for traceability. The release is an alpha and is not promoted for production, independent validation or signature-threshold decisions.
 
 ## Try it in your browser
 
@@ -41,16 +37,7 @@ The demo uses the real `v0.1.1` example bundles and performs SHA-256 and Ed25519
 
 ## Run with Docker
 
-The `v0.1.3` alpha image was published by GitHub Actions and attested with SBOM/build provenance. For reproducibility, pin the verified multi-platform image digest:
-
-```bash
-docker pull ghcr.io/traky12/e3bundle:0.1.3
-docker run --rm -v "$PWD:/data:ro" ghcr.io/traky12/e3bundle@sha256:0b491cf8e37247f4b71089b891ad6d77081398f64c02fc46d88a69818500f994 \
-  verify /data/examples/bundles/valid --min-signatures 2 \
-  --trusted-keys /data/examples/bundles/trusted-keys.json --format text
-```
-
-The image workflow's build-test and publish jobs both passed ([run 38088766046](https://github.com/Traky12/castuo-e3-001/actions/runs/38088766046)). This establishes the container artifact and its release workflow, not independent review, a public fixed-version advisory, or production authorization.
+The published `v0.1.3` GHCR image contains the same Base64-alias limitation described above. Do not use that image for multi-signature threshold decisions. No replacement image or digest is recommended: a fixed image must be built from a reviewed source commit, pass exact-commit CI and security checks, and be released with verifiable SBOM/provenance before it can be considered for evaluation.
 
 ## 30-second demo
 
@@ -70,7 +57,7 @@ $ echo $?
 1
 ```
 
-Both commands run in CI on every change, so this output is checked, not illustrative.
+The repository's test workflow contains these cases. Treat the output as checked only when the corresponding workflow has completed successfully on the exact commit being evaluated; a workflow start or a missing job is not a PASS.
 
 Read the full [dataset-tampering walkthrough in English](docs/tutorial-dataset-tampering.md) or [en español](docs/tutorial-dataset-tampering.es.md) to reproduce signing, trusted-key verification, and the edit/add/delete negative cases from a clean workspace.
 
@@ -120,11 +107,11 @@ e3bundle verify   my-bundle --min-signatures 1 --trusted-keys trusted.json
 
 Only plain `VERIFIED` says who signed. In CI, add `--strict` so a missing key file or minimum is an error instead of a weaker pass.
 
-What `verify` detects: modified, missing and undeclared files; path traversal and symlinks; forged, stale or duplicate signatures; and non-canonical Base64 encodings of cryptographic fields. Signature thresholds count distinct decoded public keys, not signer IDs or their textual encodings. With `--trusted-keys`, signatures from keys you did not pin are rejected.
+What `verify` detects: modified, missing and undeclared files; path traversal and symlinks; forged, stale or duplicate signatures; and (in the fixed code on `main`, after commit `d17458c`) non-canonical Base64 encodings of cryptographic fields. The published `v0.1.3` predates that Base64 fix and must not be used for signature-threshold decisions. Signature thresholds count distinct decoded public keys, not signer IDs or their textual encodings. With `--trusted-keys`, signatures from keys you did not pin are rejected.
 
 ## Use it in GitHub Actions
 
-The composite Action source is included in the `v0.1.3` alpha tag, but no versioned Action example is promoted here while PyPI publication and advisory closeout remain pending. For any evaluation, use the full 40-character commit SHA for `v0.1.3` (`3f622a2cfd5cf1826d22d9266b542710d8b0faf1`) and provide an explicit trusted-key set with a positive signature threshold. Do not treat this alpha as independently reviewed or production-authorized.
+The composite Action in the `v0.1.3` tag shares the Base64-alias limitation. Do not use that tag or its image for signature-threshold decisions. No alternative Action ref is recommended until the fixed code is released and the exact source commit has successful CI, security checks and independent review. A trusted-key set and positive signature threshold remain required, but they do not mitigate the `v0.1.3` parsing defect.
 
 `trusted-keys` is required and `min-signatures` defaults to `1`; signatures count once per distinct key. To check file hashes only, set `integrity-only: "true"`: the status is then `VERIFIED_INTEGRITY_ONLY`, never `VERIFIED`.
 
@@ -151,7 +138,7 @@ Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). The
 
 ## Roadmap (proposed, not committed)
 
-- PyPI distribution (`pip install e3bundle`): blocked at OIDC Trusted Publishing, likely due to the immutable OIDC subject format; follow [the release runbook](docs/PYPI-RELEASE-RUNBOOK.es.md), compare the saved publisher row, escalate if it matches, and use the manual upload contingency only if the owner accepts its temporary account-token risk.
+- PyPI distribution (`pip install e3bundle`): blocked at Trusted Publishing (`invalid-publisher`); root cause unconfirmed. Follow [the release runbook](docs/PYPI-RELEASE-RUNBOOK.es.md), confirm that the Pending Publisher record exists in the intended account, compare its saved project/owner/repository/workflow/environment fields with the run's non-secret claims, and escalate if they match. Do not retry blindly or use manual upload without a separate, explicit owner risk decision.
 - Detached signature export and key rotation guidance.
 - Optional RFC 3161 timestamping.
 
@@ -161,16 +148,16 @@ Changes are recorded in [CHANGELOG.md](CHANGELOG.md). Contributions, bug reports
 
 Start in 10 minutes, improve the project in an hour, or become an independent E3-001 reviewer: see the contribution levels in [CONTRIBUTING.md](CONTRIBUTING.md). Questions: [SUPPORT.md](SUPPORT.md). Decisions and AI-assisted development: [GOVERNANCE.md](GOVERNANCE.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Thanks to everyone in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-### What we need now
+### Phase 1 adoption targets — not a live counter
 
-Targets for Phase 1 of the [public adoption plan](docs/PUBLIC_ADOPTION_PLAN.md), not achievements. Counts as of 2026-10-10, each checkable from the linked source:
+The following are planning targets, not current achievements. The last numeric snapshot was dated 2026-10-10 and is historical; progress has not been reverified for 2026-12-28, so current counts are intentionally omitted.
 
-| Target | Now | Source |
-|---|---|---|
-| Independent reproductions (CLI path) | 0 / 5 | [#30](https://github.com/Traky12/castuo-e3-001/issues/30), label [`tester-report`](https://github.com/Traky12/castuo-e3-001/labels/tester-report) |
-| Merged pull requests from external contributors | 1 / 3 | [CONTRIBUTORS.md](CONTRIBUTORS.md) |
-| Signed independent E3-001 reviews | 0 / 2 | [PROTOCOL.md](PROTOCOL.md) |
-| Known uses of the GitHub Action outside this repository | 0 / 2 | open a [Discussion](https://github.com/Traky12/castuo-e3-001/discussions) to report one |
+| Milestone target | Evidence source |
+|---|---|
+| Five independent reproductions (CLI path) | [#30](https://github.com/Traky12/castuo-e3-001/issues/30), label [`tester-report`](https://github.com/Traky12/castuo-e3-001/labels/tester-report) |
+| Three merged pull requests from external contributors | [CONTRIBUTORS.md](CONTRIBUTORS.md) |
+| Two signed independent E3-001 reviews | [PROTOCOL.md](PROTOCOL.md) |
+| Two known uses of the GitHub Action outside this repository | Open a [Discussion](https://github.com/Traky12/castuo-e3-001/discussions) to report one |
 
 Scoped tasks: [`good first issue`](https://github.com/Traky12/castuo-e3-001/labels/good%20first%20issue) · [`help wanted`](https://github.com/Traky12/castuo-e3-001/labels/help%20wanted) · [`documentation`](https://github.com/Traky12/castuo-e3-001/labels/documentation) · [`testing`](https://github.com/Traky12/castuo-e3-001/labels/testing).
 
@@ -191,3 +178,5 @@ Full protocol, authority boundary, synthetic S-001A demo and history: [docs/E3-0
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Last reviewed: 2026-12-28.
