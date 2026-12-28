@@ -96,7 +96,7 @@
     },
     {
       "path": ".github/workflows/tests.yml",
-      "sha256": "eae858bcfa304f4bc22324a3768cc3481beba45d8d3c3cfb77212921eb9314c9"
+      "sha256": "0f9d6b4b6e00854232361ce35ff7445d14532483bf82bfe4324ba70e8009dc6b"
     },
     {
       "path": ".gitignore",
@@ -108,7 +108,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "28437aa2c26b77130bce90e5d3c3d4ab59e9ff0c5ff31a11f5ffe4c359749d29"
+      "sha256": "e1e095c20a4be751f780b837d56c74716e03747992bcf7431036e2daadb42a3c"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -148,7 +148,7 @@
     },
     {
       "path": "STATUS.md",
-      "sha256": "305482cfb03dee3fdbe01f2420c217e450fb97f16561b9bd48845211af732437"
+      "sha256": "ddb396f4d3ba5e1e240d051815454c5d7876b594a5cddd4e6177505c3c9fb0a2"
     },
     {
       "path": "SUPPORT.md",
@@ -359,6 +359,10 @@
       "sha256": "53e743d243e6bc8606350cad75a531875626101b650ab7d91b6f1f6d8f2e9bb2"
     },
     {
+      "path": "docs/integrations/DATAROBOT-JDBC-POLICY.md",
+      "sha256": "19ed11fc45d638f174d9ca4c0c6b37023cb0d508111f711a12c57c6e2d8e6838"
+    },
+    {
       "path": "docs/tutorial-dataset-tampering.es.md",
       "sha256": "6246f96ca1cdce1a5aceab4353888bcc443b6a7fa5530d2ce75e3209ec91f2b5"
     },
@@ -420,7 +424,7 @@
     },
     {
       "path": "pyproject.toml",
-      "sha256": "8859579b91059a5c21c40da082829352722ab6f090f9e177f8cfe10bf88dd431"
+      "sha256": "65eae68fcfc746d5100c2f32af6e659043fec5fdacdf58b2bcac2bf828b133ec"
     },
     {
       "path": "requirements.txt",
@@ -540,3 +544,4 @@
     }
   ]
 }
+
