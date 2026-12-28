@@ -1,12 +1,12 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1",
+  "source_base_commit": "21c0a9faa49c60b3854bc99627b309e477e4fad9",
   "source_refs": {
-    "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
+    "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
-  "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "file_count": 122,
+  "global_sha256": "70ff95cbb5e026bed53489d4f198a81457cb6a11042dc8854100c49ab3a0166e",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -139,7 +139,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "281567dd74567743cfcee7609d33188773c5af0821544523e8a112709c9817dc"
+      "sha256": "39cbfd096742e08f7ac2835db82d2912f25d5eaebb7d7fb18e5d9e8d224b90fb"
     },
     {
       "path": "SECURITY.md",
@@ -200,6 +200,10 @@
     {
       "path": "docs/PYPI-RELEASE-RUNBOOK.es.md",
       "sha256": "ac93fb31dea35689337188f0934c45c883a959b205c34b53419bf7917c151832"
+    },
+    {
+      "path": "docs/SECURITY-NOTICE-BASE64.es.md",
+      "sha256": "1f18471d103192a61accfc42863abf7a7182c1ef694006d4bbeb8ecdec81bd54"
     },
     {
       "path": "docs/architecture/PROPOSED-HANDOFF-CONTRACT.md",
@@ -499,4 +503,3 @@
     }
   ]
 }
-
