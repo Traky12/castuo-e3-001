@@ -67,6 +67,71 @@
         "pinned",
         "none"
       ]
+    },
+    "trust_source": {
+      "enum": [
+        "none",
+        "trusted_keys",
+        "trust_store"
+      ]
+    },
+    "trust_store_format": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "castuo.e3-001.trust-store.v1",
+        null
+      ]
+    },
+    "trusted_key_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "signatures_by_role": {
+      "type": "object",
+      "properties": {
+        "runner": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewer": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "publisher": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "runner",
+        "reviewer",
+        "publisher"
+      ],
+      "additionalProperties": false
+    },
+    "required_role_signatures": {
+      "type": "object",
+      "properties": {
+        "runner": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reviewer": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "publisher": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [
@@ -108,7 +173,12 @@
         "signatures_valid",
         "min_signatures",
         "signatures_trusted",
-        "trust_mode"
+        "trust_mode",
+        "trust_source",
+        "trust_store_format",
+        "trusted_key_ids",
+        "signatures_by_role",
+        "required_role_signatures"
       ],
       "if": {
         "properties": {
@@ -131,7 +201,32 @@
             "minimum": 0
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trust_source": {
+                "const": "trust_store"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "trust_store_format": {
+                "const": "castuo.e3-001.trust-store.v1"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "trust_store_format": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -6,6 +6,15 @@ All notable changes to this repository are documented here. Versions follow [Sem
 
 **Candidate package version:** `0.1.4` (not tagged or released yet).
 
+### Added
+- Add optional versioned trust-store verification to the CLI using `castuo.e3-001.trust-store.v1`, with exact identity/role/key matching, revocation rejection and per-role distinct-key thresholds.
+- Extend the composite GitHub Action to accept a versioned trust store and comma-separated role thresholds; retain the legacy `--trusted-keys` map for compatibility.
+- Record trust source, active key IDs and accepted signature counts by role in the verification report.
+
+### Governance
+- Define maker-checker requirements for trust enrolment, key rotation/revocation and release decisions. Proposers cannot approve their own changes; absence of a second qualified human blocks the operation.
+- Keep the public trust store empty until real identities and proof of key possession are verified out of band. Synthetic CI fixtures are ephemeral and are not trust anchors.
+
 ### Security advisory (affects 0.1.3)
 - **`v0.1.3` is vulnerable.** A single Ed25519 public key or signature presented under an alternate, non-canonical Base64 encoding (unused pad bits) was not recognised as the same key, so one key could satisfy a multi-signature threshold more than once and `e3bundle verify` could report `VERIFIED` (exit 0) for a bundle that should be rejected. Reproduced on 2026-12-04 by running the two regression tests below against the `scripts/e3bundle.py` of `v0.1.3`: both fail. The fix is commit `d17458c` on `main`; `0.1.4` is the first candidate version that contains it. Until `0.1.4` is published, no release contains the fix. Do not rely on `v0.1.3` for threshold (multi-signature) decisions.
 

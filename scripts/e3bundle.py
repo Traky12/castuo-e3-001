@@ -35,6 +35,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 FORMAT = "e3.bundle.v1"
 SIGNATURE_FORMAT = "e3.signature.v1"
+TRUST_STORE_FORMAT = "castuo.e3-001.trust-store.v1"
+TRUST_ROLES = frozenset({"runner", "reviewer", "publisher"})
 MANIFEST = "manifest.json"
 SIGNATURES = "signatures.json"
 RESERVED = {MANIFEST, SIGNATURES}
@@ -167,6 +169,129 @@ def decode_public_key(value: Any) -> bytes | None:
     return public_key
 
 
+def reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build a JSON object while rejecting duplicate keys at every nesting level."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def load_trusted_key_store(path: Path) -> list[dict[str, Any]]:
+    """Load and validate the versioned E3-001 trust store without network access."""
+    try:
+        data = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=reject_duplicate_json_keys,
+        )
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise InputError(
+            "cannot read --trusted-key-store; provide UTF-8 JSON without duplicate keys."
+        ) from exc
+
+    if not isinstance(data, dict) or data.get("format") != TRUST_STORE_FORMAT:
+        raise InputError(f"invalid --trusted-key-store; expected format {TRUST_STORE_FORMAT}.")
+    entries = data.get("keys")
+    if not isinstance(entries, list):
+        raise InputError("invalid --trusted-key-store; keys must be an array.")
+
+    key_ids: set[str] = set()
+    key_bytes_seen: set[bytes] = set()
+    active_subjects: set[tuple[str, str]] = set()
+    parsed: list[dict[str, Any]] = []
+    for index, entry in enumerate(entries):
+        prefix = f"keys[{index}]"
+        if not isinstance(entry, dict):
+            raise InputError(f"invalid --trusted-key-store; {prefix} must be an object.")
+        key_id = entry.get("key_id")
+        subject_id = entry.get("subject_id")
+        role = entry.get("role")
+        status = entry.get("status")
+        if not isinstance(key_id, str) or not key_id.strip():
+            raise InputError(f"invalid --trusted-key-store; {prefix}.key_id is required.")
+        if key_id in key_ids:
+            raise InputError(f"invalid --trusted-key-store; duplicate key_id: {key_id}.")
+        key_ids.add(key_id)
+        if not isinstance(subject_id, str) or not subject_id.strip():
+            raise InputError(f"invalid --trusted-key-store; {prefix}.subject_id is required.")
+        if role not in TRUST_ROLES:
+            raise InputError(
+                f"invalid --trusted-key-store; {prefix}.role must be runner, reviewer or publisher."
+            )
+        if status not in {"trusted", "revoked"}:
+            raise InputError(f"invalid --trusted-key-store; {prefix}.status must be trusted or revoked.")
+        for field in ("approved_by", "approval_ref"):
+            value = entry.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise InputError(f"invalid --trusted-key-store; {prefix}.{field} is required.")
+        if status == "revoked":
+            for field in ("revocation_ref", "revocation_reason"):
+                value = entry.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    raise InputError(
+                        f"invalid --trusted-key-store; revoked {key_id} requires {field}."
+                    )
+        public_key = decode_public_key(entry.get("public_key_b64"))
+        if public_key is None:
+            raise InputError(
+                f"invalid --trusted-key-store; {prefix}.public_key_b64 must be canonical Ed25519 Base64."
+            )
+        if public_key in key_bytes_seen:
+            raise InputError("invalid --trusted-key-store; the same public key appears more than once.")
+        key_bytes_seen.add(public_key)
+        subject = (role, subject_id)
+        if status == "trusted":
+            if subject in active_subjects:
+                raise InputError(
+                    f"invalid --trusted-key-store; multiple active keys for {role} subject {subject_id}."
+                )
+            active_subjects.add(subject)
+        parsed.append({**entry, "_public_key_bytes": public_key})
+    return parsed
+
+
+def resolve_trusted_entry(
+    entries: list[dict[str, Any]], signer_id: str, role: Any, public_key_b64: Any
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Match an exact signer identity, role and key; fail closed on every mismatch."""
+    public_key = decode_public_key(public_key_b64)
+    if public_key is None:
+        return None, "has an invalid or non-canonical public key"
+    same_subject = [entry for entry in entries if entry["subject_id"] == signer_id]
+    if not same_subject:
+        return None, f"{signer_id} is not enrolled in the trusted key store"
+    same_role = [entry for entry in same_subject if entry["role"] == role]
+    if not same_role:
+        return None, f"{signer_id} is not trusted for role {role!r}"
+    for entry in same_role:
+        if entry["_public_key_bytes"] == public_key:
+            if entry["status"] == "revoked":
+                return None, f"{signer_id} used revoked key {entry['key_id']}"
+            return entry, None
+    return None, f"{signer_id} key does not match the trusted key for role {role!r}"
+
+
+def parse_role_requirements(values: list[str]) -> dict[str, int]:
+    """Parse repeatable ROLE=COUNT thresholds for versioned trust stores."""
+    requirements: dict[str, int] = {}
+    for value in values:
+        match = re.fullmatch(r"([a-z][a-z0-9_-]*)=([1-9][0-9]*)", value)
+        if match is None:
+            raise InputError("--require-role must use ROLE=COUNT with a positive integer.")
+        role, raw_count = match.groups()
+        if role not in TRUST_ROLES:
+            raise InputError("--require-role supports only runner, reviewer and publisher.")
+        if role in requirements:
+            raise InputError(f"--require-role may specify each role only once: {role}.")
+        count = int(raw_count)
+        if count > 100:
+            raise InputError("--require-role count must not exceed 100.")
+        requirements[role] = count
+    return requirements
+
+
 def verify_signature(record: dict[str, Any]) -> bool:
     try:
         public_key = decode_public_key(record.get("public_key_b64"))
@@ -245,7 +370,14 @@ def passing_status(pinned: bool, min_signatures: int) -> str:
     return "VERIFIED" if pinned else "VERIFIED_TRUST_NOT_CHECKED"
 
 
-def verify(bundle: Path, min_signatures: int, trusted: dict[str, str] | None, allow_extra: bool) -> dict[str, Any]:
+def verify(
+    bundle: Path,
+    min_signatures: int,
+    trusted: dict[str, str] | None,
+    trust_store: list[dict[str, Any]] | None,
+    allow_extra: bool,
+    required_roles: dict[str, int],
+) -> dict[str, Any]:
     # Do not follow a symlinked bundle root or reserved metadata files before
     # scanning. The manifest/signatures are trust-boundary inputs themselves.
     if bundle.is_symlink():
@@ -312,6 +444,8 @@ def verify(bundle: Path, min_signatures: int, trusted: dict[str, str] | None, al
     # Identity is the decoded Ed25519 key bytes, not its serialized spelling.
     key_owners: dict[bytes, str] = {}
     trusted_signers: set[str] = set()
+    trusted_key_ids: set[str] = set()
+    trusted_role_keys: dict[str, set[bytes]] = {role: set() for role in TRUST_ROLES}
     for index, record in enumerate(signatures):
         prefix = f"signatures[{index}]"
         if not isinstance(record, dict):
@@ -343,27 +477,62 @@ def verify(bundle: Path, min_signatures: int, trusted: dict[str, str] | None, al
             continue
         key_owners[public_key] = signer
         valid_signers.add(signer)
-        if trusted is not None:
+        if trust_store is not None:
+            entry, issue = resolve_trusted_entry(
+                trust_store, signer, record.get("role"), record.get("public_key_b64")
+            )
+            if issue is not None:
+                findings.append(f"{prefix}: {issue}")
+            elif entry is not None:
+                trusted_signers.add(signer)
+                trusted_key_ids.add(entry["key_id"])
+                trusted_role_keys[entry["role"]].add(public_key)
+        elif trusted is not None:
             if trusted.get(signer) == record.get("public_key_b64"):
                 trusted_signers.add(signer)
             else:
                 findings.append(f"{prefix}: key for {signer} is not in the trusted key set")
 
-    counted = len(trusted_signers) if trusted is not None else len(valid_signers)
+    trust_checked = trusted is not None or trust_store is not None
+    counted = len(trusted_signers) if trust_checked else len(valid_signers)
     if counted < min_signatures:
         findings.append(f"signature threshold not met: {counted} < {min_signatures}")
+    for role, required in sorted(required_roles.items()):
+        actual = len(trusted_role_keys[role])
+        if actual < required:
+            findings.append(f"role signature threshold not met: {role} {actual} < {required}")
+
+    if findings:
+        status = "FAILED"
+    elif trust_checked and (min_signatures >= 1 or required_roles):
+        status = "VERIFIED"
+    elif min_signatures == 0:
+        status = "VERIFIED_INTEGRITY_ONLY"
+    else:
+        status = "VERIFIED_TRUST_NOT_CHECKED"
 
     return {
         "format": FORMAT,
         "bundle_id": manifest.get("bundle_id"),
         "manifest_hash": expected_hash,
-        "status": passing_status(trusted is not None, min_signatures) if not findings else "FAILED",
+        "status": status,
         "files_declared": len(entries),
         "files_verified": verified,
         "signatures_present": len(signatures),
         "signatures_valid": len(valid_signers),
-        "signatures_trusted": len(trusted_signers) if trusted is not None else None,
-        "trust_mode": "pinned" if trusted is not None else "none",
+        "signatures_trusted": len(trusted_signers) if trust_checked else None,
+        "trust_mode": "pinned" if trust_checked else "none",
+        "trust_source": (
+            "trust_store" if trust_store is not None
+            else "trusted_keys" if trusted is not None
+            else "none"
+        ),
+        "trust_store_format": TRUST_STORE_FORMAT if trust_store is not None else None,
+        "trusted_key_ids": sorted(trusted_key_ids),
+        "signatures_by_role": {
+            role: len(keys) for role, keys in sorted(trusted_role_keys.items())
+        },
+        "required_role_signatures": required_roles,
         "min_signatures": min_signatures,
         "findings": findings,
         "limitations": LIMITATIONS,
@@ -385,8 +554,13 @@ def format_text_report(report: dict[str, Any]) -> str:
 def cmd_verify(args: argparse.Namespace) -> int:
     if args.min_signatures < 0:
         raise InputError("--min-signatures must be >= 0")
-    if args.strict and (args.trusted_keys is None or args.min_signatures < 1):
-        raise InputError("--strict requires --trusted-keys and --min-signatures >= 1")
+    if args.strict and (
+        (args.trusted_keys is None and args.trusted_key_store is None)
+        or args.min_signatures < 1
+    ):
+        raise InputError(
+            "--strict requires --trusted-keys or --trusted-key-store and --min-signatures >= 1"
+        )
     if args.output is not None:
         bundle_root = args.bundle.resolve()
         output_path = args.output.resolve()
@@ -396,6 +570,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 "verification must not modify the bundle"
             )
     trusted = None
+    trust_store = None
     if args.trusted_keys is not None:
         try:
             trusted = load_json(args.trusted_keys)
@@ -409,7 +584,19 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 "invalid --trusted-keys file; use a JSON object mapping "
                 "signer IDs to base64 public keys (string values)."
             )
-    report = verify(args.bundle, args.min_signatures, trusted, args.allow_extra)
+    if args.trusted_key_store is not None:
+        trust_store = load_trusted_key_store(args.trusted_key_store)
+    required_roles = parse_role_requirements(args.require_role)
+    if required_roles and trust_store is None:
+        raise InputError("--require-role requires --trusted-key-store.")
+    report = verify(
+        args.bundle,
+        args.min_signatures,
+        trusted,
+        trust_store,
+        args.allow_extra,
+        required_roles,
+    )
     text = json.dumps(report, indent=2, sort_keys=True)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -442,9 +629,32 @@ def build_parser() -> argparse.ArgumentParser:
     check = commands.add_parser("verify", help="verify a bundle offline (read-only)")
     check.add_argument("bundle", type=Path)
     check.add_argument("--min-signatures", type=int, default=0)
-    check.add_argument("--trusted-keys", type=Path, default=None, help="JSON {signer_id: public_key_b64}; only these keys count")
+    trust = check.add_mutually_exclusive_group()
+    trust.add_argument(
+        "--trusted-keys",
+        type=Path,
+        default=None,
+        help="Legacy JSON {signer_id: public_key_b64}; only these keys count.",
+    )
+    trust.add_argument(
+        "--trusted-key-store",
+        type=Path,
+        default=None,
+        help=f"Versioned {TRUST_STORE_FORMAT} registry with identity, role and revocation data.",
+    )
+    check.add_argument(
+        "--require-role",
+        action="append",
+        default=[],
+        metavar="ROLE=COUNT",
+        help="Require distinct trusted keys for a role; repeat for runner, reviewer or publisher.",
+    )
     check.add_argument("--allow-extra", action="store_true", help="do not fail on files absent from the manifest")
-    check.add_argument("--strict", action="store_true", help="require --trusted-keys and --min-signatures >= 1 (exit 2 otherwise); use this in CI")
+    check.add_argument(
+        "--strict",
+        action="store_true",
+        help="require a trusted-key source and --min-signatures >= 1 (exit 2 otherwise); use this in CI",
+    )
     check.add_argument("--output", type=Path, default=None, help="also write the JSON report to this path")
     check.add_argument("--format", choices=("json", "text"), default="json", help="stdout format (default: json); --output always writes JSON")
     check.set_defaults(handler=cmd_verify)

@@ -14,7 +14,15 @@ inputs:
     required: false
     default: "1"
   trusted-keys:
-    description: "Path to a JSON file {signer_id: public_key_b64}. Required unless integrity-only is 'true'."
+    description: "Legacy path to JSON {signer_id: public_key_b64}; mutually exclusive with trusted-key-store."
+    required: false
+    default: ""
+  trusted-key-store:
+    description: "Path to a versioned castuo.e3-001.trust-store.v1 registry with identity, role and revocation data."
+    required: false
+    default: ""
+  require-role:
+    description: "Comma-separated role thresholds such as reviewer=2,runner=1; requires trusted-key-store."
     required: false
     default: ""
   integrity-only:
@@ -40,7 +48,7 @@ inputs:
 
 outputs:
   status:
-    description: "VERIFIED, VERIFIED_INTEGRITY_ONLY, FAILED or ERROR."
+    description: "VERIFIED, VERIFIED_TRUST_NOT_CHECKED, VERIFIED_INTEGRITY_ONLY, FAILED or ERROR."
     value: ${{ steps.verify.outputs.status }}
   report-path:
     description: "Path of the JSON verification report."
@@ -67,6 +75,8 @@ runs:
         BUNDLE: ${{ inputs.bundle }}
         MIN_SIGNATURES: ${{ inputs.min-signatures }}
         TRUSTED_KEYS: ${{ inputs.trusted-keys }}
+        TRUSTED_KEY_STORE: ${{ inputs.trusted-key-store }}
+        REQUIRE_ROLE: ${{ inputs.require-role }}
         ALLOW_EXTRA: ${{ inputs.allow-extra }}
         REPORT_PATH: ${{ inputs.report-path }}
         INTEGRITY_ONLY: ${{ inputs.integrity-only }}
@@ -77,16 +87,23 @@ runs:
         if [ "$INTEGRITY_ONLY" = "true" ]; then
           MIN_SIGNATURES=0
           TRUSTED_KEYS=""
-        elif [ -z "$TRUSTED_KEYS" ] || ! [[ "$MIN_SIGNATURES" =~ ^[0-9]+$ ]] || [ "$MIN_SIGNATURES" -lt 1 ]; then
-          echo "::error title=e3bundle::set trusted-keys and min-signatures >= 1, or integrity-only: 'true'"
+          TRUSTED_KEY_STORE=""
+          REQUIRE_ROLE=""
+        elif { [ -z "$TRUSTED_KEYS" ] && [ -z "$TRUSTED_KEY_STORE" ]; } || ! [[ "$MIN_SIGNATURES" =~ ^[0-9]+$ ]] || [ "$MIN_SIGNATURES" -lt 1 ]; then
+          echo "::error title=e3bundle::set trusted-keys or trusted-key-store and min-signatures >= 1, or integrity-only: 'true'"
           echo "status=ERROR" >> "$GITHUB_OUTPUT"
           echo "exit-code=2" >> "$GITHUB_OUTPUT"
           echo "report-path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
-          echo "### e3bundle verify: \`ERROR\` (no pinned keys and integrity-only not set)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### e3bundle verify: \`ERROR\` (no trusted key source and integrity-only not set)" >> "$GITHUB_STEP_SUMMARY"
           exit 0
         fi
         args=(verify "$BUNDLE" --min-signatures "$MIN_SIGNATURES" --output "$REPORT_PATH")
         if [ -n "$TRUSTED_KEYS" ]; then args+=(--trusted-keys "$TRUSTED_KEYS"); fi
+        if [ -n "$TRUSTED_KEY_STORE" ]; then args+=(--trusted-key-store "$TRUSTED_KEY_STORE"); fi
+        if [ -n "$REQUIRE_ROLE" ]; then
+          IFS="," read -r -a role_requirements <<< "$REQUIRE_ROLE"
+          for requirement in "${role_requirements[@]}"; do args+=(--require-role "$requirement"); done
+        fi
         if [ "$INTEGRITY_ONLY" != "true" ]; then args+=(--strict); fi
         if [ "$ALLOW_EXTRA" = "true" ]; then args+=(--allow-extra); fi
         # Actions runs bash with -e: capture the exit code instead of aborting.
