@@ -173,7 +173,7 @@ class E3BundleTests(unittest.TestCase):
                 code, report = self.verify("--strict", *extra)
                 self.assertEqual(code, 2, report)
                 self.assertEqual(report["status"], "ERROR")
-                self.assertIn("--strict requires --trusted-keys and --min-signatures >= 1", report["findings"][0])
+                self.assertIn("--strict requires --trusted-keys or --trusted-key-store and --min-signatures >= 1", report["findings"][0])
         code, report = self.verify("--strict", "--min-signatures", 1, "--trusted-keys", self.trusted("alice"))
         self.assertEqual((code, report["status"]), (0, "VERIFIED"), report["findings"])
 

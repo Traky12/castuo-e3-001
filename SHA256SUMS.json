@@ -6,7 +6,7 @@
     "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
   "file_count": 121,
-  "global_sha256": "71bf9fa836a3c895383611becd9d2d635fb98db2f86ef1ce1a6a8de9afbf2bb5",
+  "global_sha256": "6aac98f2bef2436c810344469cf922a61557202cffe7d6b14f8bffd28639d026",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -455,7 +455,7 @@
     },
     {
       "path": "tests/test_e3bundle.py",
-      "sha256": "acfc118484f44be7536c5b7759f1c82ced881ecd12117695f0c045185a088a4b"
+      "sha256": "c993f4dc20f38bf55b5fc5a4c94f7e0515814035dbdf94fcf035e7ef4346ba72"
     },
     {
       "path": "tests/test_e3bundle_report_schema.py",
