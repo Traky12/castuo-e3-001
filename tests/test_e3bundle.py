@@ -50,6 +50,33 @@ class E3BundleTests(unittest.TestCase):
         proc = run("verify", self.bundle, *extra)
         return proc.returncode, json.loads(proc.stdout)
 
+    def trust_store(self, *specs: tuple[str, str, str]) -> Path:
+        entries = []
+        for signer, role, status in specs:
+            public = json.loads(
+                self.keys[signer].with_suffix(".pub.json").read_text(encoding="utf-8")
+            )["public_key_b64"]
+            entry = {
+                "key_id": f"{role}-{signer}-v1",
+                "subject_id": signer,
+                "role": role,
+                "public_key_b64": public,
+                "status": status,
+                "approved_by": "independent-test-approver",
+                "approval_ref": "synthetic-test-fixture",
+            }
+            if status == "revoked":
+                entry["revocation_ref"] = "synthetic-test-revocation"
+                entry["revocation_reason"] = "test fixture"
+            entries.append(entry)
+        path = self.root / "trust-store.json"
+        path.write_text(
+            json.dumps({"format": "castuo.e3-001.trust-store.v1", "keys": entries}),
+            encoding="utf-8",
+        )
+        return path
+
+
     def assert_failed(self, expected: str, *extra: object) -> None:
         code, report = self.verify(*extra)
         self.assertEqual(code, 1, report)
@@ -546,6 +573,132 @@ class E3BundleTests(unittest.TestCase):
         }
         self.assertEqual(before, after)
 
+
+    def test_trust_store_role_quorum_verifies_distinct_roles(self):
+        self.sign("alice", "reviewer")
+        self.sign("bob", "runner")
+        store = self.trust_store(("alice", "reviewer", "trusted"), ("bob", "runner", "trusted"))
+        code, report = self.verify(
+            "--min-signatures", 2,
+            "--trusted-key-store", store,
+            "--require-role", "reviewer=1",
+            "--require-role", "runner=1",
+            "--strict",
+        )
+        self.assertEqual((code, report["status"]), (0, "VERIFIED"), report["findings"])
+        self.assertEqual(report["trust_source"], "trust_store")
+        self.assertEqual(report["trust_store_format"], "castuo.e3-001.trust-store.v1")
+        self.assertEqual(report["signatures_trusted"], 2)
+        self.assertEqual(report["signatures_by_role"], {"publisher": 0, "reviewer": 1, "runner": 1})
+        self.assertEqual(report["required_role_signatures"], {"reviewer": 1, "runner": 1})
+        self.assertEqual(len(report["trusted_key_ids"]), 2)
+
+    def test_two_runners_cannot_satisfy_reviewer_quorum(self):
+        self.sign("alice", "runner")
+        self.sign("bob", "runner")
+        store = self.trust_store(("alice", "runner", "trusted"), ("bob", "runner", "trusted"))
+        code, report = self.verify(
+            "--min-signatures", 2,
+            "--trusted-key-store", store,
+            "--require-role", "reviewer=1",
+            "--strict",
+        )
+        self.assertEqual(code, 1, report)
+        self.assertEqual(report["status"], "FAILED")
+        self.assertIn("role signature threshold not met: reviewer 0 < 1", report["findings"])
+
+    def test_revoked_trust_store_key_does_not_count(self):
+        self.sign("alice", "reviewer")
+        store = self.trust_store(("alice", "reviewer", "revoked"))
+        code, report = self.verify(
+            "--min-signatures", 1, "--trusted-key-store", store, "--strict"
+        )
+        self.assertEqual(code, 1, report)
+        self.assertEqual(report["signatures_trusted"], 0)
+        self.assertTrue(any("used revoked key reviewer-alice-v1" in item for item in report["findings"]))
+
+    def test_trust_store_rejects_role_mismatch(self):
+        self.sign("alice", "runner")
+        store = self.trust_store(("alice", "reviewer", "trusted"))
+        code, report = self.verify(
+            "--min-signatures", 1, "--trusted-key-store", store, "--strict"
+        )
+        self.assertEqual(code, 1, report)
+        self.assertTrue(any("not trusted for role 'runner'" in item for item in report["findings"]))
+
+    def test_trust_store_rejects_unknown_signer_identity(self):
+        self.sign_as("alice", "unregistered-runner", "runner")
+        store = self.trust_store(("alice", "runner", "trusted"))
+        code, report = self.verify(
+            "--min-signatures", 1, "--trusted-key-store", store, "--strict"
+        )
+        self.assertEqual(code, 1, report)
+        self.assertTrue(any("unregistered-runner is not enrolled" in item for item in report["findings"]))
+
+    def test_trust_store_rejects_duplicate_key_ids(self):
+        self.sign("alice", "reviewer")
+        store = self.trust_store(("alice", "reviewer", "trusted"))
+        data = json.loads(store.read_text(encoding="utf-8"))
+        data["keys"].append(dict(data["keys"][0]))
+        store.write_text(json.dumps(data), encoding="utf-8")
+        proc = run(
+            "verify", self.bundle, "--min-signatures", 1,
+            "--trusted-key-store", store, "--strict",
+        )
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["status"], "ERROR")
+        self.assertIn("duplicate key_id", report["findings"][0])
+
+    def test_trust_store_rejects_noncanonical_base64(self):
+        self.sign("alice", "reviewer")
+        store = self.trust_store(("alice", "reviewer", "trusted"))
+        data = json.loads(store.read_text(encoding="utf-8"))
+        public_key = data["keys"][0]["public_key_b64"]
+        alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        last_index = alphabet.index(public_key[-2])
+        data["keys"][0]["public_key_b64"] = (
+            public_key[:-2] + alphabet[last_index | 1] + "="
+        )
+        store.write_text(json.dumps(data), encoding="utf-8")
+        proc = run(
+            "verify", self.bundle, "--min-signatures", 1,
+            "--trusted-key-store", store, "--strict",
+        )
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["status"], "ERROR")
+        self.assertIn("canonical Ed25519 Base64", report["findings"][0])
+
+    def test_require_role_requires_versioned_trust_store(self):
+        proc = run("verify", self.bundle, "--require-role", "reviewer=1")
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("--require-role requires --trusted-key-store", json.loads(proc.stdout)["findings"][0])
+
+    def test_trusted_key_sources_are_mutually_exclusive(self):
+        legacy = self.trusted("alice")
+        proc = run(
+            "verify", self.bundle,
+            "--trusted-keys", legacy,
+            "--trusted-key-store", self.root / "trust-store.json",
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("not allowed with argument", proc.stderr)
+
+    def test_trust_store_rejects_duplicate_json_object_keys(self):
+        self.sign("alice", "reviewer")
+        store = self.root / "duplicate.json"
+        store.write_text(
+            '{"format":"castuo.e3-001.trust-store.v1",'
+            '"format":"castuo.e3-001.trust-store.v1","keys":[]}',
+            encoding="utf-8",
+        )
+        proc = run(
+            "verify", self.bundle, "--min-signatures", 1,
+            "--trusted-key-store", store, "--strict",
+        )
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("without duplicate keys", json.loads(proc.stdout)["findings"][0])
 
 if __name__ == "__main__":
     unittest.main()

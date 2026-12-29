@@ -110,6 +110,27 @@ e3bundle verify   my-bundle --min-signatures 1 --trusted-keys trusted.json
 
 `trusted.json` maps signer ids to public keys, for example `{"alice": "<public_key_b64 from ~/keys/alice.pub.json>"}`. Keep private keys outside the bundle and outside any repository.
 
+### Versioned trust store and role quorums
+
+For governed verification, use the versioned E3-001 trust-store format rather than the legacy map:
+
+```bash
+e3bundle verify my-bundle \
+  --trusted-key-store trust/e3-001-trust-store.json \
+  --min-signatures 3 \
+  --require-role reviewer=2 \
+  --require-role runner=1 \
+  --strict
+```
+
+The registry binds each signature to an exact `subject_id`, `role`, Ed25519 public key and key status. Only active `trusted` entries count; revoked, unknown or mismatched identities/roles/keys fail closed. Role thresholds count distinct public keys. A runner signature cannot satisfy a reviewer quorum.
+
+The accepted roles in this registry are `runner`, `reviewer` and `publisher`. The legacy `--trusted-keys` option remains supported, but is mutually exclusive with `--trusted-key-store` and does not provide key lifecycle or role quorum enforcement. The registry is read offline; e3bundle does not enroll, approve or revoke keys automatically.
+
+The registry is a trust configuration, not self-authenticating evidence. Verify identity and proof of key possession out of band, require a different human to approve enrolment/rotation/revocation, and retain the reviewed source commit. The values `approved_by` and `approval_ref` are records, not proof by themselves. Different keys or roles do not prove social independence or absence of conflicts of interest.
+
+The browser demo does not yet consume this versioned registry or enforce role quorums. Its local verification remains a separate profile; use the CLI or the updated composite Action for this registry-aware mode. No real external keys are enrolled in the public repository.
+
 | Exit code | Status | Meaning |
 |---|---|---|
 | `0` | `VERIFIED` | files unchanged, nothing undeclared, and at least `--min-signatures` (≥ 1) distinct keys **you pinned** with `--trusted-keys` signed this manifest |
@@ -118,7 +139,7 @@ e3bundle verify   my-bundle --min-signatures 1 --trusted-keys trusted.json
 | `1` | `FAILED` | see `findings` |
 | `2` | `ERROR` | unreadable manifest or invalid input, or `--strict` without `--trusted-keys` and `--min-signatures >= 1` |
 
-Only plain `VERIFIED` says who signed. In CI, add `--strict` so a missing key file or minimum is an error instead of a weaker pass.
+Only plain `VERIFIED` says that the required pinned keys passed this verifier's checks; with the versioned trust store, the report also records the trusted key IDs and role counts. This does not establish human independence or content truth. In CI, add `--strict` so a missing trust source or positive global minimum is an error instead of a weaker pass.
 
 What `verify` detects: modified, missing and undeclared files; path traversal and symlinks; forged, stale or duplicate signatures; and non-canonical Base64 encodings of cryptographic fields. Signature thresholds count distinct decoded public keys, not signer IDs or their textual encodings. With `--trusted-keys`, signatures from keys you did not pin are rejected.
 
@@ -136,7 +157,7 @@ A `VERIFIED` result means the declared files are unchanged and enough valid sign
 
 - that the content is true or correct;
 - who signed, unless you pin keys with `--trusted-keys`;
-- that signers are independent of each other or of the author;
+- that signers are independent of each other or of the author, even when distinct roles or keys are required;
 - when something was signed (`signed_at` is self-declared, there is no timestamp authority);
 - that keys were not compromised or have not been revoked (there is no revocation list);
 - it is not a certification, regulatory compliance assessment or production authorization.

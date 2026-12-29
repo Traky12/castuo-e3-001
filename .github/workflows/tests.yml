@@ -233,6 +233,48 @@ jobs:
           test "$INTEGRITY_STATUS" = VERIFIED_INTEGRITY_ONLY
           grep -q 'hash mismatch: data/readings.csv' reports/tampered.json
           grep -q 'hash mismatch: data/readings.csv' reports/tampered-default.json
+      - name: Build a synthetic trust-store bundle
+        run: |
+          mkdir -p ci-keys ci-trust-bundle
+          printf 'synthetic CI evidence\n' > ci-trust-bundle/evidence.txt
+          python scripts/e3bundle.py keygen --private-key ci-keys/reviewer.key --signer-id ci-reviewer
+          python scripts/e3bundle.py manifest ci-trust-bundle --bundle-id ci-trust-store-action
+          python scripts/e3bundle.py sign ci-trust-bundle --private-key ci-keys/reviewer.key --signer-id ci-reviewer --role reviewer
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          public = json.loads(Path('ci-keys/reviewer.pub.json').read_text(encoding='utf-8'))
+          store = {
+              'format': 'castuo.e3-001.trust-store.v1',
+              'keys': [{
+                  'key_id': 'ci-reviewer-v1',
+                  'subject_id': 'ci-reviewer',
+                  'role': 'reviewer',
+                  'public_key_b64': public['public_key_b64'],
+                  'status': 'trusted',
+                  'approved_by': 'synthetic-ci-fixture',
+                  'approval_ref': 'workflow-test-only',
+              }],
+          }
+          Path('ci-trust-store.json').write_text(json.dumps(store), encoding='utf-8')
+          PY
+      - name: Composite Action accepts versioned trust store and reviewer quorum
+        id: trust_store_action
+        uses: ./
+        with:
+          bundle: ci-trust-bundle
+          min-signatures: '1'
+          trusted-key-store: ci-trust-store.json
+          require-role: reviewer=1
+          report-path: reports/trust-store.json
+      - name: Assert trust-store Action result
+        env:
+          TRUST_STORE_STATUS: ${{ steps.trust_store_action.outputs.status }}
+        run: |
+          test "$TRUST_STORE_STATUS" = VERIFIED
+          grep -q '"trust_source": "trust_store"' reports/trust-store.json
+          grep -q '"reviewer": 1' reports/trust-store.json
 
   package:
     runs-on: ubuntu-latest

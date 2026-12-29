@@ -1,12 +1,12 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1",
+  "source_base_commit": "21c0a9faa49c60b3854bc99627b309e477e4fad9",
   "source_refs": {
-    "main": "7e65a74eb68c312527bcd308bbb8d4c94264d3c1"
+    "main": "21c0a9faa49c60b3854bc99627b309e477e4fad9"
   },
   "file_count": 121,
-  "global_sha256": "221853a33287527beb20d062096bc64cc1f2ee01ea7665591f8a3a404da567c2",
+  "global_sha256": "71bf9fa836a3c895383611becd9d2d635fb98db2f86ef1ce1a6a8de9afbf2bb5",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -95,7 +95,7 @@
     },
     {
       "path": ".github/workflows/tests.yml",
-      "sha256": "0f9d6b4b6e00854232361ce35ff7445d14532483bf82bfe4324ba70e8009dc6b"
+      "sha256": "f1d3fd5b54e6e5502451fad8e5b353b5a08f0eea42ae0c5938e3bc7de35dc33c"
     },
     {
       "path": ".gitignore",
@@ -107,7 +107,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e1e095c20a4be751f780b837d56c74716e03747992bcf7431036e2daadb42a3c"
+      "sha256": "7f4f0e8c53a326d0f87211da9029fc4e0e49514941c3a243f34e3f9b0a38e400"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -127,7 +127,7 @@
     },
     {
       "path": "GOVERNANCE.md",
-      "sha256": "d9e400f09c661143c49acc69e1b7de15285ea25dfb8dd276fc8bd7eb1d1eb5d8"
+      "sha256": "9f57a1060fdbd9e66a0a914719ff7ae128b68dcbdd36ec684f393947968418b9"
     },
     {
       "path": "LICENSE",
@@ -139,7 +139,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "281567dd74567743cfcee7609d33188773c5af0821544523e8a112709c9817dc"
+      "sha256": "4080c648849b09c3bf15989dc7c5b002ec7c5fc9b2ab601d17ba00ba7917abc7"
     },
     {
       "path": "SECURITY.md",
@@ -155,7 +155,7 @@
     },
     {
       "path": "action.yml",
-      "sha256": "d9ffb95f03cfcf755a33efa44beeb908ac72a70186d3b3f9e24268aed9ae4047"
+      "sha256": "ba8efa391e0797d0ac40d01e737a51f4fc910134c9fe2ec59bc0f9ca2ddfc733"
     },
     {
       "path": "docs/CASTUO_DEEP_AUDIT_2026-08-22.md",
@@ -179,7 +179,7 @@
     },
     {
       "path": "docs/KEY-LIFECYCLE.es.md",
-      "sha256": "02630cbdcf7e414add3cddf0e4137117a35a1896cf4cc1aa384c079176d1ee79"
+      "sha256": "9c281f31ef01099f6203849cb681684d8e710ba384b7e982641c141ca94ac9d7"
     },
     {
       "path": "docs/LEGAL-CLAIM-BOUNDARY.es.md",
@@ -391,7 +391,7 @@
     },
     {
       "path": "schemas/e3bundle-report.schema.json",
-      "sha256": "eecbdddafdefcbd602c5539230087dacc388768c7f430079cee6bd105ee75e0f"
+      "sha256": "62533ccdd9fca5cc1ad4a3401b66b329a517a16fb7730650221d16208558330f"
     },
     {
       "path": "scripts/check_public_advisory.py",
@@ -403,7 +403,7 @@
     },
     {
       "path": "scripts/e3bundle.py",
-      "sha256": "62be127a1b3ccc0c1bed3b7917bb2201f1146b4270b570d100ae2ce64ebafc3b"
+      "sha256": "0bc63ef7b6f0c317433d5848772f0721ded5598b6b56c43a39bc605f69389bc3"
     },
     {
       "path": "scripts/evaluate_g2.py",
@@ -455,7 +455,7 @@
     },
     {
       "path": "tests/test_e3bundle.py",
-      "sha256": "a2e0bc592f83a68fdd036ff8d33d2d7c5338fd98ddfe473810d0afaac97598e1"
+      "sha256": "acfc118484f44be7536c5b7759f1c82ced881ecd12117695f0c045185a088a4b"
     },
     {
       "path": "tests/test_e3bundle_report_schema.py",
@@ -499,4 +499,3 @@
     }
   ]
 }
-

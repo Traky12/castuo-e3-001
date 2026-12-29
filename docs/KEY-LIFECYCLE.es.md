@@ -69,3 +69,30 @@ La clave privada de publicación del snapshot tiene un uso y un límite distinto
 El trust store enlaza las claves autorizadas con identidades/roles aceptados por el proceso de gobernanza. No demuestra por sí solo independencia social, ausencia de conflicto de interés, calidad de la revisión, veracidad de los datos, validación de campo, seguridad completa o preparación para producción. Esos aspectos requieren evidencia separada.
 
 **Estado conservador:** mientras el registro esté vacío o no haya claves verificadas, la validación externa y la publicación de snapshots permanecen bloqueadas. No se añadirán claves ficticias para conseguir un resultado verde.
+
+
+## Uso desde el CLI de e3bundle
+
+El CLI puede consumir el mismo formato versionado `castuo.e3-001.trust-store.v1` que utiliza el validador de evidencia externa:
+
+```bash
+e3bundle verify evidence/ \
+  --trusted-key-store trust/e3-001-trust-store.json \
+  --min-signatures 3 \
+  --require-role reviewer=2 \
+  --require-role runner=1 \
+  --strict
+```
+
+- `--trusted-key-store` vincula exactamente `signer_id`, `role` y la clave pública Ed25519 inscrita.
+- Sólo las entradas `status: trusted` cuentan. Las claves revocadas, desconocidas o con rol/identidad/clave discordante no satisfacen el umbral.
+- `--require-role` es repetible y exige claves distintas por rol. Dos runners no satisfacen un quorum de dos reviewers.
+- `--trusted-keys` sigue disponible para compatibilidad con el mapa heredado `signer_id → public_key_b64`, pero es mutuamente excluyente con `--trusted-key-store` y no ofrece revocación ni quorum por rol.
+- La verificación permanece offline y de solo lectura. El CLI no crea, aprueba, rota ni revoca claves.
+- El informe JSON identifica `trust_source`, `trusted_key_ids`, recuentos por rol y umbrales solicitados.
+
+Los campos `approved_by` y `approval_ref` son metadatos de procedencia; el CLI no puede comprobar la identidad humana ni la independencia del aprobador. La prueba de posesión, comprobación de identidad y aprobación deben existir fuera del paquete y ser revisadas por una persona distinta del proponente.
+
+**Compatibilidad de superficies:** la Action compuesta puede pasar el trust store y los umbrales al CLI. La demo de navegador mantiene su verificación local existente y todavía no evalúa este registro ni los umbrales por rol. Por tanto, no debe presentarse como equivalente funcional de la nueva política de roles; la paridad existente se limita al perfil común de integridad y firmas. Esa extensión del navegador requiere un incremento separado y pruebas de paridad antes de anunciarla.
+
+El registro de confianza público de este repositorio permanece vacío. Las claves y los aprobadores sintéticos usados en CI son fixtures efímeros y nunca se incorporan a `trust/e3-001-trust-store.json`.
