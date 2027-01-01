@@ -1,0 +1,67 @@
+test_all_context_fields (test_transport.TransportTests.test_all_context_fields) ... ok
+test_ciphertext_modified (test_transport.TransportTests.test_ciphertext_modified) ... ok
+test_concurrent_replay (test_transport.TransportTests.test_concurrent_replay) ... ok
+test_duplicate_fields (test_transport.TransportTests.test_duplicate_fields) ... ok
+test_header_authenticated (test_transport.TransportTests.test_header_authenticated) ... ok
+test_key_size (test_transport.TransportTests.test_key_size) ... ok
+test_ledger_reopen_and_resealed (test_transport.TransportTests.test_ledger_reopen_and_resealed) ... ok
+test_missing_and_corrupt_ledger (test_transport.TransportTests.test_missing_and_corrupt_ledger) ... ok
+test_noncanonical (test_transport.TransportTests.test_noncanonical) ... ok
+test_nonce_modified (test_transport.TransportTests.test_nonce_modified) ... ok
+test_nonces_differ_in_sample (test_transport.TransportTests.test_nonces_differ_in_sample) ... ok
+test_roundtrip (test_transport.TransportTests.test_roundtrip) ... ok
+test_size_limits (test_transport.TransportTests.test_size_limits) ... ok
+test_unknown_field (test_transport.TransportTests.test_unknown_field) ... ok
+test_version (test_transport.TransportTests.test_version) ... ok
+test_wrong_key (test_transport.TransportTests.test_wrong_key) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.049s
+
+OK
+
+Existing CLI regression (unmodified base source; separate from this experiment):
+
+----------------------------------------------------------------------
+Ran 48 tests in 46.500s
+
+OK
+
+2027-01-01 second local run, Python 3.12.16, cryptography 51.0.1:
+test_approval_missing_or_wrong (test_recovery.RecoveryTests.test_approval_missing_or_wrong) ... ok
+test_both_older_valid_anchor_and_ciphertext_rejected (test_recovery.RecoveryTests.test_both_older_valid_anchor_and_ciphertext_rejected) ... ok
+test_forged_anchor_even_if_digest_supplied_rejected (test_recovery.RecoveryTests.test_forged_anchor_even_if_digest_supplied_rejected) ... ok
+test_future_unconfirmed_anchor_rejected (test_recovery.RecoveryTests.test_future_unconfirmed_anchor_rejected) ... ok
+test_missing_anchor_rejected (test_recovery.RecoveryTests.test_missing_anchor_rejected) ... ok
+test_missing_generation_rejected (test_recovery.RecoveryTests.test_missing_generation_rejected) ... ok
+test_revoked_key_and_retired_key_rejected (test_recovery.RecoveryTests.test_revoked_key_and_retired_key_rejected) ... ok
+test_rotated_key_id_mismatch_rejected (test_recovery.RecoveryTests.test_rotated_key_id_mismatch_rejected) ... ok
+test_roundtrip (test_recovery.RecoveryTests.test_roundtrip) ... ok
+test_same_generation_different_backup_rejected (test_recovery.RecoveryTests.test_same_generation_different_backup_rejected) ... ok
+test_self_review_rejected (test_recovery.RecoveryTests.test_self_review_rejected) ... ok
+test_tampered_wire_rejected (test_recovery.RecoveryTests.test_tampered_wire_rejected) ... ok
+test_witness_cannot_be_checker (test_recovery.RecoveryTests.test_witness_cannot_be_checker) ... ok
+test_wrong_key_rejected (test_recovery.RecoveryTests.test_wrong_key_rejected) ... ok
+test_wrong_scope_rejected (test_recovery.RecoveryTests.test_wrong_scope_rejected) ... ok
+test_wrong_witness_rejected (test_recovery.RecoveryTests.test_wrong_witness_rejected) ... ok
+test_all_context_fields (test_transport.TransportTests.test_all_context_fields) ... ok
+test_ciphertext_modified (test_transport.TransportTests.test_ciphertext_modified) ... ok
+test_concurrent_replay (test_transport.TransportTests.test_concurrent_replay) ... ok
+test_duplicate_fields (test_transport.TransportTests.test_duplicate_fields) ... ok
+test_header_authenticated (test_transport.TransportTests.test_header_authenticated) ... ok
+test_key_size (test_transport.TransportTests.test_key_size) ... ok
+test_ledger_reopen_and_resealed (test_transport.TransportTests.test_ledger_reopen_and_resealed) ... ok
+test_missing_and_corrupt_ledger (test_transport.TransportTests.test_missing_and_corrupt_ledger) ... ok
+test_noncanonical (test_transport.TransportTests.test_noncanonical) ... ok
+test_nonce_modified (test_transport.TransportTests.test_nonce_modified) ... ok
+test_nonces_differ_in_sample (test_transport.TransportTests.test_nonces_differ_in_sample) ... ok
+test_roundtrip (test_transport.TransportTests.test_roundtrip) ... ok
+test_size_limits (test_transport.TransportTests.test_size_limits) ... ok
+test_unknown_field (test_transport.TransportTests.test_unknown_field) ... ok
+test_version (test_transport.TransportTests.test_version) ... ok
+test_wrong_key (test_transport.TransportTests.test_wrong_key) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.063s
+
+OK
