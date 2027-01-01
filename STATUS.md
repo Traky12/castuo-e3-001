@@ -18,12 +18,12 @@ The public repository describes the protocol and acceptance contract. It does no
 
 ## Madurez de producto
 
-*Borrador de línea base, 2026-12-04. Sin revisión independiente. No es una promoción ni una release.*
+*Candidata de reconciliación, 2027-01-01. Sin revisión independiente. No es una promoción ni una release.*
 
 - Estado PyPI declarado: `Development Status :: 3 - Alpha`.
 - Versión publicada: `0.1.3` (prerelease alpha de GitHub, commit `3f622a2c`). PyPI: no publicada (`invalid-publisher`). GHCR: publicada.
-- Versión de `main` (`2334684`): `pyproject.toml` sigue en `0.1.3`. `main` está 68 commits por delante de la tag `v0.1.3` y contiene un arreglo de seguridad que ninguna release incluye.
-- Objetivo siguiente: `0.1.4` (no creada).
+- Versión de `main` (`bee22c89ac45586f059074d02c2654fd026af407`): `pyproject.toml` declara `0.1.4`. Comprobación GitHub 2027-01-01: no existe tag ni release v0.1.4 (HTTP 404). El código corregido aún no está publicado como release. PyPI/GHCR no reconsultados en esta revisión; las observaciones anteriores son históricas.
+- Objetivo siguiente: `0.1.4` alpha corregida; preparación en PR, publicación BLOCKED hasta evidencia exacta y revisión independiente.
 - Criterio para Beta (propuesto, sin umbral validado): release publicada con el arreglo de seguridad, regresión automatizada, SBOM, firma verificable y publicación en PyPI.
 
 Esta escala es la del producto (clasificador PyPI). No sustituye ni se mezcla con los gates de gobernanza de la tabla anterior ni con las escalas de otros repositorios.
@@ -36,15 +36,20 @@ Esta escala es la del producto (clasificador PyPI). No sustituye ni se mezcla co
 | `test_noncanonical_base64_alias_cannot_count_same_key_twice` y `test_noncanonical_signature_base64_alias_is_rejected` contra el `scripts/e3bundle.py` de `v0.1.3` | 2 fallan: un bundle con una clave presentada bajo un alias Base64 da `VERIFIED` (exit 0) en lugar de rechazarse | mismo entorno |
 | Tags que contienen el arreglo (`d17458c`) | ninguna | `git tag --contains` |
 
-Lectura: `v0.1.3` es vulnerable a la reutilización de clave por alias Base64 y el arreglo existe solo en `main`. Limitaciones: no se ha ejecutado la suite completa (solo `test_e3bundle.py`), ni la paridad CLI/navegador, ni en otro sistema operativo.
+Lectura: `v0.1.3` es vulnerable a la reutilización de clave por alias Base64 y el arreglo existe solo en `main`. Limitaciones de aquella reverificación histórica: no se ejecutó la suite completa. El PR #149 obtuvo CI de paridad, tests y auditorías en el SHA anterior 9d945a93839233df1c2658d69ab9c01a2249f4dc; comprobar de nuevo en el nuevo SHA candidato.
 
 ## Alcance interno (por hacer en el repositorio)
 
 - Arreglo Base64 en una release: pendiente (en `main`, sin release).
 - Regresión automatizada: presente en `main`; sin release que la incluya.
-- SBOM: pendiente.
+- SBOM: el workflow package prepara SBOM runtime resuelto de wheel y distribuciones sin firmar; se debe comprobar el nuevo SHA y conservar/releer artefactos antes de publicación.
 - Firma de la release: pendiente.
-- Revocación de claves: no implementada (el CLI no tiene lista de revocación). Siguiente incremento tras la release.
+- Revocación de claves: el CLI en main incorpora trust store versionado y roles con rechazo de claves revocadas. No implica custodia o enrolamiento real.
+
+## Incremento experimental (2027-01-01)
+
+- 32/32 pruebas locales (16 transporte + 16 recuperación), Python 3.12.16, cryptography 51.0.1; CI exclusiva añadida, resultado a verificar en el nuevo head. No cambia el CLI ni el perfil de release.
+- Contrato de preparación y custodia: [RELEASE-AND-CUSTODY](experiments/transport-v1/RELEASE-AND-CUSTODY.md). Sin publicación, escalado de permisos, HSM, witness real, identidad humana, aprobación ni cambio de gates.
 
 ## Alcance externo (no se cierra dentro del repositorio)
 

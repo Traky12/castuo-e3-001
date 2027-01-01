@@ -1,13 +1,13 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "3ad7f03256bdf9e6ddd9a8dd4ec93510df1e4eb8",
+  "source_base_commit": "9d945a93839233df1c2658d69ab9c01a2249f4dc",
   "source_refs": {
     "main": "bee22c89ac45586f059074d02c2654fd026af407",
-    "experiment_parent": "3ad7f03256bdf9e6ddd9a8dd4ec93510df1e4eb8"
+    "experiment_parent": "9d945a93839233df1c2658d69ab9c01a2249f4dc"
   },
-  "file_count": 125,
-  "global_sha256": "6a1549bc52f592b13e4ced581bc5673178d41bd32b256f70698943bfe450511d",
+  "file_count": 129,
+  "global_sha256": "96b9110703e73f3a80f7a6528aa110f6c95f7c482960f30586d1e1c0b1b09fc1",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -65,6 +65,10 @@
     {
       "path": ".github/workflows/e3-claim-boundary.yml",
       "sha256": "f0b8be15469795abcc5fbecde441eb1416ff96b3fc718e0bf71f9af8ac723993"
+    },
+    {
+      "path": ".github/workflows/e3-experimental-transport.yml",
+      "sha256": "5f61e57ab44faf723d3c806ccc9c8713235ebd92fa3156d9f965f106004a3e80"
     },
     {
       "path": ".github/workflows/e3-full-assurance-candidate.yml",
@@ -148,7 +152,7 @@
     },
     {
       "path": "STATUS.md",
-      "sha256": "ddb396f4d3ba5e1e240d051815454c5d7876b594a5cddd4e6177505c3c9fb0a2"
+      "sha256": "3489d4966afa8320084d17964dd3d712459c0e16edbd2e055c020c286f407921"
     },
     {
       "path": "SUPPORT.md",
@@ -380,11 +384,23 @@
     },
     {
       "path": "experiments/transport-v1/README.md",
-      "sha256": "69a6b8cabb4266eb44271d1c1a4c1bfdaf70305be4a9b8ac4325146e1494e45a"
+      "sha256": "e9368ce6c0565e7f101770c64b9ef1788b4c7a2109948d0edc2cc2fcf97c848d"
+    },
+    {
+      "path": "experiments/transport-v1/RELEASE-AND-CUSTODY.md",
+      "sha256": "766f8033621bc3206dd03bfc6e658e1175e7feecc8943b414f39b7a464a009f6"
     },
     {
       "path": "experiments/transport-v1/TEST-RESULTS.txt",
-      "sha256": "82654b9abfde8b6442650fb67ab8cfb5201d6611182abfee2164ea3842f81de8"
+      "sha256": "91cbd5a2ad6dd1af9e3047dc90b185d4451e757352a1a0d50a141ba317779567"
+    },
+    {
+      "path": "experiments/transport-v1/recovery.py",
+      "sha256": "887232033c19e203ed2e212e7710b1147f2148b0e898aee60f78208eb785bee0"
+    },
+    {
+      "path": "experiments/transport-v1/test_recovery.py",
+      "sha256": "5180fcd1c12f49f7aeaa2ae3ec2412a33e235f21fe4f363b7bc2ae09ea53752a"
     },
     {
       "path": "experiments/transport-v1/test_transport.py",

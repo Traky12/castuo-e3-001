@@ -1,0 +1,44 @@
+name: E3 experimental transport and recovery (synthetic)
+on:
+  pull_request:
+    paths:
+      - "experiments/transport-v1/**"
+      - ".github/workflows/e3-experimental-transport.yml"
+      - "pyproject.toml"
+      - "SHA256SUMS.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e3-experimental-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  experimental:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact candidate without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Assert literal source SHA
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - name: Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install exact synthetic test dependency
+        run: |
+          python -m pip install --disable-pip-version-check cryptography==51.0.1
+          python -m pip check
+          python -c "import cryptography; assert cryptography.__version__ == '51.0.1'; print(cryptography.__version__)"
+      - name: Exercise only synthetic transport and recovery
+        working-directory: experiments/transport-v1
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -v -p 'test_*.py'
