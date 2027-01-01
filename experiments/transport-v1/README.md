@@ -22,6 +22,6 @@ Executed on Linux x86_64, Python 3.12.16, cryptography 50.0.0, SQLite 3.55.0: 16
 | Authenticated envelope and local replay receipt | TESTED (synthetic only) | Exact-source independent replay, misuse review, approved key lifecycle |
 | Release/profile/Action/browser | BLOCKED for this extension | Tracked change, approved format and compatibility tests before any product integration |
 | Compliance or human independence | BLOCKED | Independent review and decision record |
-| Export | Candidate change-set manifest only | Verify manifest before push; existing root snapshot manifest is historical and not a whole-tree seal of this candidate |
+| Export | Complete candidate tree manifest | Verify root manifest before push; no release or promotion |
 
-Owner and independent reviewer: not assigned. No self-approval. The candidate must not replace the status authority, nor alter oneR/oneV/oneA or G1/G2. The scoped MANIFEST.json is for the experiment files only and does not replace the existing repository snapshot.
+Owner and independent reviewer: not assigned. No self-approval. The candidate must not replace the status authority, nor alter oneR/oneV/oneA or G1/G2. The root SHA256SUMS.json is the authoritative full-tree candidate manifest, excluding itself. It is not a signature, approval or release.
