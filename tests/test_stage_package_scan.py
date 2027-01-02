@@ -17,8 +17,12 @@ SPEC.loader.exec_module(scan)
 
 def fixture(root, wheel_name="package.py", tar_name="pkg/module.py", symlink=False, duplicate=False):
     root.mkdir()
+    # zipfile on Windows normalizes a backslash at write time. Use a
+    # same-length marker and rewrite both raw filename records for that case.
+    raw_backslash = "\\" in wheel_name
+    raw_name = wheel_name.replace("\\", "@") if raw_backslash else wheel_name
     with zipfile.ZipFile(root / "package.whl", "w") as w:
-        w.writestr(wheel_name, b"synthetic module")
+        w.writestr(raw_name, b"synthetic module")
         if duplicate:
             w.writestr("PACKAGE.PY", b"duplicate case")
         if symlink:
@@ -26,6 +30,13 @@ def fixture(root, wheel_name="package.py", tar_name="pkg/module.py", symlink=Fal
             entry.create_system = 3
             entry.external_attr = (stat.S_IFLNK | 0o777) << 16
             w.writestr(entry, "package.py")
+    if raw_backslash:
+        wheel = root / "package.whl"
+        blob = wheel.read_bytes()
+        assert blob.count(raw_name.encode()) == 2
+        wheel.write_bytes(blob.replace(raw_name.encode(), wheel_name.encode()))
+        with zipfile.ZipFile(wheel) as z:
+            assert z.infolist()[0].orig_filename == wheel_name
     with tarfile.open(root / "package.tar.gz", "w:gz") as t:
         b = b"synthetic source"
         i = tarfile.TarInfo(tar_name)
@@ -55,7 +66,8 @@ def test_stages_all_regular_package_files(tmp_path):
     assert len(list(p for p in stage.rglob("*") if p.is_file())) == 5
 
 
-@pytest.mark.parametrize("name", ["../outside", "/absolute", "dir/../inside", "dir\\escape", "C:/bad"])
+@pytest.mark.parametrize("name", ["../outside", "/absolute", "dir/../inside", "dir\\escape", "C:/bad",
+                                  "NUL.txt", "dir/COM1", "dir/file.", "dir/file ", "dir/q?"])
 def test_wheel_paths_rejected(tmp_path, name):
     dist, stage = tmp_path / "dist", tmp_path / "stage"
     fixture(dist, wheel_name=name)

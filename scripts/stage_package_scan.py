@@ -37,6 +37,14 @@ def safe_name(raw: str) -> str:
         raise ValueError("unsafe archive path")
     if any(ord(c) < 32 or ord(c) == 127 for c in name):
         raise ValueError("control character in archive path")
+    # Enforce portable names even when preparing on POSIX. Windows can
+    # resolve device names/trailing dots and spaces differently from the manifest.
+    reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
+        f"{prefix}{number}" for prefix in ("COM", "LPT") for number in "123456789¹²³"
+    }
+    if any(part.endswith((".", " ")) or part.split(".", 1)[0].upper() in reserved
+           or any(c in part for c in '<>"|?*') for part in parts):
+        raise ValueError("nonportable archive path")
     return name
 
 
@@ -89,6 +97,10 @@ def expand_wheel(path: Path, out: Path) -> Stager:
     result = Stager(out)
     with zipfile.ZipFile(path) as archive:
         for i in archive.infolist():
+            # ZipInfo can normalize slash characters on Windows. Validate the
+            # original member name before relying on its normalized filename.
+            if safe_name(i.orig_filename) != safe_name(i.filename):
+                raise ValueError("archive path normalized by platform")
             mode = stat.S_IFMT(i.external_attr >> 16)
             if mode not in (0, stat.S_IFDIR if i.is_dir() else stat.S_IFREG):
                 raise ValueError("unsupported wheel member type")

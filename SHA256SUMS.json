@@ -1,13 +1,13 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "72077cc3f17e78a56f98a23fb89aace70aa43650",
+  "source_base_commit": "ba503e92e6dd73184d834f2ca208762ee350085b",
   "source_refs": {
     "main": "72077cc3f17e78a56f98a23fb89aace70aa43650",
-    "experiment_parent": "72077cc3f17e78a56f98a23fb89aace70aa43650"
+    "experiment_parent": "ba503e92e6dd73184d834f2ca208762ee350085b"
   },
   "file_count": 131,
-  "global_sha256": "2e81eb6c9de5486d55164fc9fcf168ce424c89ee9635d8d3290b4487ccb6760e",
+  "global_sha256": "1ba940c7dd600fb83b2fd3a8fa92b82b3bba5b7754fe233ddd8166c289cc142d",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -152,7 +152,7 @@
     },
     {
       "path": "STATUS.md",
-      "sha256": "12a6a22ae6ff982652d00ce747087e023e0e7e1408152db977abbfd3f4a50243"
+      "sha256": "4fd22f70f2a9904bd513c2ea8ce9fe5388045ef646fd4be97ab94351478b8fe5"
     },
     {
       "path": "SUPPORT.md",
@@ -456,7 +456,7 @@
     },
     {
       "path": "scripts/stage_package_scan.py",
-      "sha256": "352bc96df5dfbe595610eda774f8061b78f72ca963519a3742728bddde031a43"
+      "sha256": "fb97e93b42af0efee8950757c4709d4f6813998fb23d12c33a97aaf8b0bfe075"
     },
     {
       "path": "scripts/validate_external_evidence_bundle.py",
@@ -528,7 +528,7 @@
     },
     {
       "path": "tests/test_stage_package_scan.py",
-      "sha256": "8ec83d94359b7fe2ab5826b27a0499c5e88a44c1e58dbec7399c383754db5deb"
+      "sha256": "59b5d4c6823b87191e4193a105ad343df7a2b9d3cd2b8b96135fe8c1bc221533"
     },
     {
       "path": "tests/test_validate_external_evidence_bundle.py",
