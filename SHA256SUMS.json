@@ -1,13 +1,13 @@
 {
   "schema": "castuo.sha256-manifest.v1",
   "scope": "complete_repository_tree_candidate",
-  "source_base_commit": "9d945a93839233df1c2658d69ab9c01a2249f4dc",
+  "source_base_commit": "72077cc3f17e78a56f98a23fb89aace70aa43650",
   "source_refs": {
-    "main": "bee22c89ac45586f059074d02c2654fd026af407",
-    "experiment_parent": "9d945a93839233df1c2658d69ab9c01a2249f4dc"
+    "main": "72077cc3f17e78a56f98a23fb89aace70aa43650",
+    "experiment_parent": "72077cc3f17e78a56f98a23fb89aace70aa43650"
   },
-  "file_count": 129,
-  "global_sha256": "96b9110703e73f3a80f7a6528aa110f6c95f7c482960f30586d1e1c0b1b09fc1",
+  "file_count": 131,
+  "global_sha256": "2e81eb6c9de5486d55164fc9fcf168ce424c89ee9635d8d3290b4487ccb6760e",
   "algorithm": "SHA-256",
   "aggregation": "SHA256(concat(sorted(relative UTF-8 path + NUL + file SHA256 lowercase hex + LF)))",
   "self_excluded": true,
@@ -100,7 +100,7 @@
     },
     {
       "path": ".github/workflows/tests.yml",
-      "sha256": "f1d3fd5b54e6e5502451fad8e5b353b5a08f0eea42ae0c5938e3bc7de35dc33c"
+      "sha256": "b2caaca5e6245bbdcf0196369745a4648a26ba58aedba1137b0d8ec0d8123692"
     },
     {
       "path": ".gitignore",
@@ -152,7 +152,7 @@
     },
     {
       "path": "STATUS.md",
-      "sha256": "3489d4966afa8320084d17964dd3d712459c0e16edbd2e055c020c286f407921"
+      "sha256": "12a6a22ae6ff982652d00ce747087e023e0e7e1408152db977abbfd3f4a50243"
     },
     {
       "path": "SUPPORT.md",
@@ -455,6 +455,10 @@
       "sha256": "9af87bff3f92d142dedbafb5dcb53a0603fd3562c146e27cd08123eb2b460e34"
     },
     {
+      "path": "scripts/stage_package_scan.py",
+      "sha256": "352bc96df5dfbe595610eda774f8061b78f72ca963519a3742728bddde031a43"
+    },
+    {
       "path": "scripts/validate_external_evidence_bundle.py",
       "sha256": "4638ff087cc0aedc6feb70df969cf6dc175179c4b458bc3be2b3b682249116fb"
     },
@@ -521,6 +525,10 @@
     {
       "path": "tests/test_render_demo_legal.py",
       "sha256": "3096e772524b44574e908909d05c59d3847a56f2b741807b954153ac646fdc3f"
+    },
+    {
+      "path": "tests/test_stage_package_scan.py",
+      "sha256": "8ec83d94359b7fe2ab5826b27a0499c5e88a44c1e58dbec7399c383754db5deb"
     },
     {
       "path": "tests/test_validate_external_evidence_bundle.py",
