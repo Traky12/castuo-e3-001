@@ -51,6 +51,13 @@ Lectura: `v0.1.3` es vulnerable a la reutilización de clave por alias Base64 y 
 - 32/32 pruebas locales (16 transporte + 16 recuperación), Python 3.12.16, cryptography 51.0.1; CI exclusiva añadida, resultado a verificar en el nuevo head. No cambia el CLI ni el perfil de release.
 - Contrato de preparación y custodia: [RELEASE-AND-CUSTODY](experiments/transport-v1/RELEASE-AND-CUSTODY.md). Sin publicación, escalado de permisos, HSM, witness real, identidad humana, aprobación ni cambio de gates.
 
+## Seguimiento de empaquetado e integridad (2027-01-02)
+
+- El PR #149 figura fusionado sin reviews aprobatorias; main `72077cc3f17e78a56f98a23fb89aace70aa43650` conserva el mismo árbol Git que candidato `1ddd567e71f79eed39afdfac989334ff28b410ff`. Sus cuatro workflows push consultados resultan success. No constituye revisión externa.
+- Candidata: antes de retener distribuciones, verificar inventario exacto y hashes, preparar todos los archivos regulares del wheel/sdist y metadatos en un directorio aislado, rechazar rutas inseguras, enlaces y límites excedidos, ejecutar Gitleaks 8.30.1 con checksum de descarga fijado y política del repositorio. Sólo se informa conteo y resultado, sin coincidencias, secretos ni reportes brutos. Si el escáner no está disponible, falla o detecta coincidencias, no retener el paquete. No se publica nada.
+- La primera candidata de scan (ba503e92e6dd73184d834f2ca208762ee350085b) registró 0 hallazgos de Gitleaks en el paquete construido, pero tuvo fallo en la prueba de barra invertida en las tres plataformas Windows. El escritor ZIP normaliza nombres en Windows; se valida ahora también el nombre original y se rechazan nombres no portables. Se reejecutan 21 regresiones sintéticas locales. La CI del nuevo SHA debe confirmar Windows y el nuevo paquete; conservar los resultados del primer SHA como históricos.
+- El preparador pasa pruebas negativas sintéticas locales; se verificaron los cuatro hashes del artefacto anterior y la extracción acotada de 7/24/3 archivos wheel/sdist/metadatos. La descarga local del escáner expiró; no se declara scan limpio local del artefacto histórico. CI debe demostrar scan exact-head del nuevo paquete; autoridad, custodia, revisión y promoción permanecen bloqueadas. Resultado rule-based no garantiza ausencia de secretos, ni sustituye revisión de historial o dependencias.
+
 ## Alcance externo (no se cierra dentro del repositorio)
 
 - Replay independiente: pendiente.
